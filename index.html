@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxpopme — Insight Verification</title>
+<style>
+/* ==== TOKENS ==== */
+:root{
+  --bg:#F4F5F7;
+  --surface:#FFFFFF;
+  --surface-alt:#FAFBFC;
+  --surface-sunken:#EDF0F3;
+  --border:#DFE3E8;
+  --border-strong:#C7CDD6;
+  --text:#161B22;
+  --text-secondary:#3D4552;
+  --muted:#6B7280;
+  --muted-2:#8A93A2;
+
+  --primary:#1F4E79;
+  --primary-dark:#153A5C;
+  --primary-tint:#E9F0F7;
+
+  --accent:#0E7C7B;
+  --accent-dark:#0A5F5E;
+  --accent-tint:#E3F4F3;
+
+  --success:#1B8A5A;
+  --success-dark:#146B46;
+  --success-tint:#E5F5ED;
+
+  --warning:#B7791F;
+  --warning-dark:#8F5D14;
+  --warning-tint:#FBF1DE;
+
+  --danger:#B42318;
+  --danger-dark:#8C1B12;
+  --danger-tint:#FCEAE8;
+
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --radius-full:999px;
+
+  --shadow-sm:0 1px 2px rgba(16,24,40,0.06);
+  --shadow-md:0 4px 14px rgba(16,24,40,0.08);
+  --shadow-lg:0 16px 40px rgba(16,24,40,0.18);
+
+  --sidebar-w:224px;
+  --topbar-h:60px;
+}
+
+/* ==== RESET & BASE ==== */
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:600;color:var(--text);}
+p{margin:0;}
+button{font-family:inherit;}
+a{color:inherit;}
+ul,ol{margin:0;padding:0;list-style:none;}
+input,select,textarea{font-family:inherit;font-size:inherit;}
+table{border-collapse:collapse;width:100%;}
+svg{display:block;flex-shrink:0;}
+button{cursor:pointer;}
+::selection{background:var(--accent-tint);}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-radius:4px;
+}
+
+.mono{font-family:var(--font-mono);}
+.visually-hidden{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.hidden{display:none !important;}
+
+/* scrollbar polish */
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px;border:2px solid var(--bg);}
+
+/* ==== LAYOUT ==== */
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ---- Sidebar ---- */
+.sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--primary-dark);
+  color:#DCE6EE;
+  display:flex;
+  flex-direction:column;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+.sidebar-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:20px 20px 16px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.sidebar-brand-mark{
+  width:30px;height:30px;border-radius:8px;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:var(--font-display);font-weight:700;font-size:15px;
+  flex-shrink:0;
+}
+.sidebar-brand-name{
+  font-family:var(--font-display);
+  font-size:16.5px;
+  font-weight:700;
+  color:#fff;
+  letter-spacing:0.2px;
+}
+.sidebar-nav{
+  flex:1;
+  padding:14px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  overflow-y:auto;
+}
+.sidebar-section-label{
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:0.09em;
+  color:rgba(220,230,238,0.45);
+  padding:14px 10px 6px;
+  font-weight:600;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 10px;
+  border-radius:8px;
+  background:transparent;
+  border:none;
+  color:rgba(220,230,238,0.8);
+  font-size:13.5px;
+  font-weight:500;
+  text-align:left;
+  width:100%;
+  transition:background .12s ease, color .12s ease;
+}
+.nav-item svg{opacity:0.8;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:#fff;}
+.nav-item.active{
+  background:rgba(255,255,255,0.1);
+  color:#fff;
+}
+.nav-item.active svg{opacity:1;color:var(--accent);}
+.nav-badge{
+  margin-left:auto;
+  background:rgba(255,255,255,0.14);
+  color:#fff;
+  font-size:10.5px;
+  font-weight:700;
+  padding:1px 7px;
+  border-radius:99px;
+}
+.sidebar-footer{
+  padding:14px 20px 18px;
+  border-top:1px solid rgba(255,255,255,0.08);
+  font-size:11.5px;
+  color:rgba(220,230,238,0.5);
+}
+.sidebar-footer strong{color:rgba(220,230,238,0.75);}
+
+/* ---- Main column ---- */
+.main-col{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+.topbar{
+  height:var(--topbar-h);
+  flex-shrink:0;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.topbar-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--muted);
+  font-size:13px;
+}
+.topbar-left .crumb-current{color:var(--text);font-weight:600;}
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+.workspace-pill{
+  display:flex;align-items:center;gap:7px;
+  font-size:12.5px;color:var(--text-secondary);
+  background:var(--surface-sunken);
+  padding:6px 12px;border-radius:99px;
+  border:1px solid var(--border);
+}
+.user-pill{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;color:var(--text);
+  font-weight:600;
+}
+.user-avatar{
+  width:28px;height:28px;border-radius:99px;
+  background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:700;font-family:var(--font-sans);
+}
+
+.view{
+  display:none;
+  padding:28px 32px 60px;
+  max-width:1240px;
+  width:100%;
+  margin:0 auto;
+}
+.view.active{display:block;}
+
+.dataset-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;color:var(--muted);
+  background:var(--surface-sunken);
+  border:1px solid var(--border);
+  padding:3px 10px 3px 8px;
+  border-radius:99px;
+  letter-spacing:0.01em;
+}
+.dataset-tag .dot{width:6px;height:6px;border-radius:99px;background:var(--muted-2);}
+
+/* ==== COMPONENTS ==== */
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 16px;
+  border-radius:8px;
+  border:1px solid transparent;
+  font-size:13.5px;
+  font-weight:600;
+  transition:background .12s ease, border-color .12s ease, transform .08s ease, box-shadow .12s ease;
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-accent:hover{background:var(--accent-dark);}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border-strong);}
+.btn-secondary:hover{background:var(--surface-sunken);}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:transparent;}
+.btn-ghost:hover{background:var(--surface-sunken);color:var(--text);}
+.btn-danger-outline{background:var(--danger-tint);color:var(--danger-dark);border-color:#F0C6C1;}
+.btn-danger-outline:hover{background:#f9dcd8;}
+.btn-sm{padding:6px 12px;font-size:12.5px;border-radius:7px;}
+.btn-lg{padding:12px 22px;font-size:14.5px;border-radius:9px;}
+.btn-block{width:100%;}
+.btn[disabled]{opacity:0.5;cursor:not-allowed;}
+.btn-icon{padding:7px;width:32px;height:32px;}
+
+/* Badges / status pills */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;
+  border-radius:99px;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:0.01em;
+  white-space:nowrap;
+}
+.badge svg{width:12px;height:12px;}
+.badge-success{background:var(--success-tint);color:var(--success-dark);}
+.badge-warning{background:var(--warning-tint);color:var(--warning-dark);}
+.badge-danger{background:var(--danger-tint);color:var(--danger-dark);}
+.badge-neutral{background:var(--surface-sunken);color:var(--text-secondary);border:1px solid var(--border);}
+.badge-accent{background:var(--accent-tint);color:var(--accent-dark);}
+.badge-dot{width:6px;height:6px;border-radius:99px;background:currentColor;}
+
+/* Section headers */
+.section-eyebrow{
+  font-size:11.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--accent-dark);margin-bottom:6px;
+}
+.section-title{font-size:20px;margin-bottom:4px;}
+.section-sub{color:var(--muted);font-size:13.5px;margin-bottom:20px;}
+.section-block{margin-bottom:36px;}
+.section-head-row{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap;
+}
+
+/* Generic card */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+}
+.card-pad{padding:20px;}
+
+/* Dashboard stat cards */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:14px;
+  margin-bottom:28px;
+}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:18px 18px 16px;
+  box-shadow:var(--shadow-sm);
+}
+.stat-card .stat-label{
+  font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;
+  display:flex;align-items:center;gap:6px;
+}
+.stat-card .stat-value{
+  font-family:var(--font-mono);
+  font-size:28px;
+  font-weight:700;
+  color:var(--text);
+  letter-spacing:-0.01em;
+}
+.stat-card.accent .stat-value{color:var(--accent-dark);}
+.stat-card.warn .stat-value{color:var(--warning-dark);}
+.stat-card.danger .stat-value{color:var(--danger-dark);}
+
+/* Project card */
+.project-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:22px 24px;
+  box-shadow:var(--shadow-sm);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  transition:box-shadow .15s ease, transform .15s ease;
+}
+.project-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.project-card-title{font-size:17.5px;margin-bottom:6px;}
+.project-card-meta{display:flex;gap:14px;color:var(--muted);font-size:12.5px;flex-wrap:wrap;}
+.project-card-meta span{display:flex;align-items:center;gap:5px;}
+
+/* Insight cards */
+.insight-list{display:flex;flex-direction:column;gap:14px;}
+.insight-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:22px 24px;
+  box-shadow:var(--shadow-sm);
+  transition:box-shadow .15s ease, transform .15s ease, border-color .15s ease;
+}
+.insight-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--border-strong);}
+.insight-card-top{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;
+}
+.insight-card-title{font-size:17px;margin-bottom:6px;max-width:520px;}
+.insight-card-desc{color:var(--muted);font-size:13px;max-width:560px;}
+.insight-card-metrics{
+  display:flex;align-items:baseline;gap:10px;margin:14px 0 16px;
+}
+.insight-card-pct{
+  font-family:var(--font-mono);font-size:32px;font-weight:700;color:var(--primary);letter-spacing:-0.02em;
+}
+.insight-card-count{color:var(--muted);font-size:13px;}
+.insight-card-bar{
+  height:6px;border-radius:99px;background:var(--surface-sunken);overflow:hidden;margin-bottom:18px;
+}
+.insight-card-bar-fill{height:100%;background:var(--primary);border-radius:99px;}
+.insight-card-actions{display:flex;gap:10px;align-items:center;}
+.insight-card-actions .evidence-link{
+  margin-left:auto;font-size:12.5px;color:var(--accent-dark);font-weight:600;display:flex;align-items:center;gap:5px;
+  background:none;border:none;padding:6px 4px;
+}
+.insight-card-actions .evidence-link:hover{text-decoration:underline;}
+
+/* Tabs */
+.tabbar{
+  display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:22px;
+}
+.tab-btn{
+  background:none;border:none;
+  padding:10px 4px;
+  margin-right:22px;
+  font-size:13.5px;font-weight:600;color:var(--muted);
+  border-bottom:2px solid transparent;
+  position:relative;top:1px;
+}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+
+/* pill tabs (segment switch) */
+.pill-tabbar{display:inline-flex;background:var(--surface-sunken);border:1px solid var(--border);border-radius:99px;padding:3px;gap:2px;}
+.pill-tab{
+  background:none;border:none;padding:7px 15px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--muted);
+}
+.pill-tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);}
+
+/* Search + filter bar */
+.toolbar{
+  display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap;
+}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:8px;
+  padding:8px 12px;
+  min-width:240px;
+  flex:1;
+  max-width:340px;
+}
+.search-box svg{color:var(--muted-2);}
+.search-box input{
+  border:none;outline:none;background:none;width:100%;font-size:13.5px;color:var(--text);
+}
+.select-filter{
+  border:1px solid var(--border-strong);
+  background:var(--surface);
+  border-radius:8px;
+  padding:8px 30px 8px 12px;
+  font-size:13px;
+  color:var(--text-secondary);
+  font-weight:500;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-chip{
+  border:1px solid var(--border-strong);background:var(--surface);
+  padding:6px 13px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--text-secondary);
+}
+.filter-chip.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+
+/* Data table */
+.table-wrap{
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  overflow:auto;
+  background:var(--surface);
+}
+.data-table{min-width:760px;}
+.data-table th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;
+  color:var(--muted);font-weight:700;
+  padding:11px 16px;background:var(--surface-alt);border-bottom:1px solid var(--border);
+  position:sticky;top:0;
+}
+.data-table td{
+  padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-secondary);
+  vertical-align:middle;
+}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr.row-clickable{cursor:pointer;transition:background .1s ease;}
+.data-table tr.row-clickable:hover{background:var(--surface-alt);}
+.data-table td.strong{color:var(--text);font-weight:600;font-family:var(--font-mono);}
+.table-empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:13.5px;}
+
+/* Evidence quality table */
+.eq-table{width:100%;border-collapse:collapse;}
+.eq-table td{padding:11px 4px;border-bottom:1px solid var(--border);font-size:13.5px;}
+.eq-table tr:last-child td{border-bottom:none;}
+.eq-table td:first-child{color:var(--text-secondary);}
+.eq-table td:last-child{text-align:right;}
+.eq-result{font-weight:700;font-size:12.5px;padding:3px 11px;border-radius:99px;display:inline-block;}
+.eq-strong{background:var(--success-tint);color:var(--success-dark);}
+.eq-moderate{background:var(--warning-tint);color:var(--warning-dark);}
+.eq-weak{background:var(--danger-tint);color:var(--danger-dark);}
+
+/* Segment bars */
+.seg-bars{display:flex;flex-direction:column;gap:14px;}
+.seg-bar-row{display:grid;grid-template-columns:130px 1fr 52px;align-items:center;gap:12px;}
+.seg-bar-label{font-size:13px;color:var(--text-secondary);font-weight:600;}
+.seg-bar-track{height:10px;background:var(--surface-sunken);border-radius:99px;overflow:hidden;}
+.seg-bar-fill{height:100%;border-radius:99px;background:var(--primary);transition:width .5s cubic-bezier(.2,.7,.3,1);}
+.seg-bar-fill.is-high{background:var(--danger);}
+.seg-bar-fill.is-mid{background:var(--warning);}
+.seg-bar-value{font-family:var(--font-mono);font-size:13px;font-weight:700;text-align:right;color:var(--text);}
+
+/* Respondent evidence card */
+.resp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.resp-card{
+  border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:16px 18px;background:var(--surface);
+  display:flex;flex-direction:column;gap:10px;
+}
+.resp-card.is-contra{border-color:#EFD3D0;background:#FFFBFA;}
+.resp-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.resp-id{font-family:var(--font-mono);font-weight:700;font-size:14px;color:var(--text);}
+.resp-meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.resp-quote{
+  font-size:13.5px;color:var(--text-secondary);
+  border-left:3px solid var(--border-strong);padding-left:12px;line-height:1.55;
+}
+.resp-card.is-contra .resp-quote{border-left-color:var(--danger);}
+.resp-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:2px;}
+
+/* Formula block */
+.formula-card{
+  background:var(--primary-dark);
+  color:#EAF1F7;
+  border-radius:var(--radius-lg);
+  padding:26px 30px;
+  display:flex;
+  align-items:center;
+  gap:36px;
+  flex-wrap:wrap;
+}
+.formula-frac{font-family:var(--font-mono);font-size:15px;line-height:1.5;}
+.formula-frac .num{display:block;}
+.formula-frac .line{display:block;border-top:1.5px solid rgba(255,255,255,0.5);margin:3px 0;width:100%;}
+.formula-frac .den{display:block;}
+.formula-eq{font-family:var(--font-mono);font-size:34px;font-weight:700;color:#fff;}
+.formula-note{color:rgba(234,241,247,0.65);font-size:12.5px;max-width:260px;margin-left:auto;}
+
+/* Included / excluded mini stat row */
+.calc-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;}
+.calc-mini{border:1px solid var(--border);border-radius:var(--radius-md);padding:15px 16px;background:var(--surface);}
+.calc-mini-label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;}
+.calc-mini-value{font-family:var(--font-mono);font-size:20px;font-weight:700;margin-bottom:4px;}
+.calc-mini-desc{font-size:12.5px;color:var(--muted);}
+
+/* Expandable logic */
+.expand-toggle{
+  display:flex;align-items:center;gap:8px;background:none;border:none;
+  color:var(--primary);font-weight:700;font-size:13.5px;padding:14px 2px 0;
+}
+.expand-toggle svg{transition:transform .18s ease;}
+.expand-toggle.open svg{transform:rotate(90deg);}
+.expand-body{
+  max-height:0;overflow:hidden;transition:max-height .25s ease;
+}
+.expand-body.open{max-height:600px;}
+.logic-steps{margin-top:14px;padding-left:0;counter-reset:step;}
+.logic-steps li{
+  list-style:none;counter-increment:step;
+  display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:13.5px;color:var(--text-secondary);
+}
+.logic-steps li:last-child{border-bottom:none;}
+.logic-steps li::before{
+  content:counter(step);
+  flex-shrink:0;width:22px;height:22px;border-radius:99px;background:var(--primary-tint);color:var(--primary);
+  font-family:var(--font-mono);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+
+/* Mention breakdown bar (stacked) */
+.stack-bar{height:14px;border-radius:99px;overflow:hidden;display:flex;background:var(--surface-sunken);margin:14px 0 12px;}
+.stack-seg-neg{background:var(--danger);}
+.stack-seg-neutral{background:var(--muted-2);}
+.stack-seg-pos{background:var(--success);}
+.stack-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--text-secondary);}
+.stack-legend span{display:flex;align-items:center;gap:6px;}
+.legend-dot{width:9px;height:9px;border-radius:3px;}
+
+/* Recommendation callout */
+.callout{
+  border-radius:var(--radius-lg);
+  padding:22px 24px;
+  border:1px solid var(--border);
+  display:flex;gap:16px;
+}
+.callout-success{background:var(--success-tint);border-color:#CDE9DA;}
+.callout-warning{background:var(--warning-tint);border-color:#F0DFB8;}
+.callout-icon{flex-shrink:0;width:34px;height:34px;border-radius:99px;display:flex;align-items:center;justify-content:center;}
+.callout-success .callout-icon{background:var(--success);color:#fff;}
+.callout-warning .callout-icon{background:var(--warning);color:#fff;}
+.callout-title{font-size:15px;margin-bottom:6px;font-family:var(--font-sans);font-weight:700;}
+.callout-body{font-size:13.5px;color:var(--text-secondary);line-height:1.6;}
+
+/* Evidence trace */
+.trace{display:flex;flex-direction:column;align-items:flex-start;position:relative;padding-left:8px;}
+.trace-step{display:flex;align-items:center;gap:14px;position:relative;padding:9px 0;}
+.trace-node{
+  width:30px;height:30px;border-radius:99px;background:var(--surface);border:2px solid var(--accent);
+  color:var(--accent-dark);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-size:11.5px;font-weight:700;flex-shrink:0;z-index:1;
+}
+.trace-step:not(:last-child)::after{
+  content:'';position:absolute;left:14.5px;top:36px;width:1px;height:calc(100% - 8px);
+  border-left:2px dotted var(--border-strong);
+}
+.trace-label{font-size:13.5px;font-weight:600;color:var(--text);}
+.trace-value{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);}
+
+/* Verified stamp signature element */
+.verified-stamp{
+  width:78px;height:78px;border-radius:99px;
+  border:2.5px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  transform:rotate(-8deg);
+  color:var(--accent-dark);
+  flex-shrink:0;
+  position:relative;
+}
+.verified-stamp::before{
+  content:'';position:absolute;inset:5px;border:1px solid var(--accent);border-radius:99px;
+}
+.verified-stamp .stamp-text{font-size:9.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;line-height:1.2;text-align:center;}
+.verified-stamp svg{width:18px;height:18px;margin-bottom:2px;}
+
+/* ==== VERIFICATION WORKSPACE ==== */
+.verify-overlay{
+  position:fixed;inset:0;background:var(--bg);
+  z-index:100;
+  display:none;
+  overflow-y:auto;
+}
+.verify-overlay.active{display:block;}
+
+.verify-topbar{
+  position:sticky;top:0;z-index:10;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:60px;
+}
+.verify-topbar-left{display:flex;align-items:center;gap:14px;}
+.verify-back{
+  display:flex;align-items:center;gap:7px;background:none;border:none;color:var(--text-secondary);
+  font-weight:600;font-size:13.5px;padding:8px 4px;
+}
+.verify-back:hover{color:var(--text);}
+.verify-topbar-title{font-size:13.5px;color:var(--muted);}
+.verify-topbar-title strong{color:var(--text);font-weight:700;}
+
+.verify-body{max-width:1180px;margin:0 auto;padding:36px 32px 90px;}
+
+.verify-loading{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:60vh;gap:22px;text-align:center;
+}
+.verify-loading-spinner{
+  width:46px;height:46px;border-radius:99px;border:3px solid var(--surface-sunken);border-top-color:var(--accent);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.verify-loading-text{font-size:14.5px;font-weight:600;color:var(--text-secondary);transition:opacity .15s ease;}
+.verify-loading-sub{font-size:12.5px;color:var(--muted);}
+
+.verify-content{display:none;}
+.verify-content.active{display:block;}
+
+/* Header */
+.verify-header{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:28px;
+  padding-bottom:26px;border-bottom:1px solid var(--border);margin-bottom:30px;flex-wrap:wrap;
+}
+.verify-header-left{flex:1;min-width:280px;}
+.verify-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.verify-claim{font-size:24px;line-height:1.35;max-width:640px;margin-bottom:14px;}
+.verify-status-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.verify-support-text{font-size:13.5px;color:var(--text-secondary);max-width:560px;line-height:1.6;}
+.verify-header-right{display:flex;align-items:center;gap:20px;}
+.verify-metric-block{text-align:right;}
+.verify-metric-pct{font-family:var(--font-mono);font-size:42px;font-weight:700;color:var(--primary);line-height:1;letter-spacing:-0.02em;}
+.verify-metric-frac{font-size:13px;color:var(--muted);margin-top:6px;font-weight:600;}
+
+/* Summary metric strip */
+.summary-strip{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  overflow:hidden;margin-bottom:38px;
+}
+.summary-cell{background:var(--surface);padding:16px 16px;}
+.summary-cell .s-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;}
+.summary-cell .s-value{font-family:var(--font-mono);font-size:22px;font-weight:700;color:var(--text);}
+.summary-cell.warn .s-value{color:var(--warning-dark);}
+.summary-cell.danger .s-value{color:var(--danger-dark);}
+.summary-cell.ok .s-value{color:var(--success-dark);}
+
+.verify-section-title{font-size:19px;margin-bottom:6px;}
+.verify-section-sub{color:var(--muted);font-size:13.5px;margin-bottom:18px;max-width:680px;line-height:1.6;}
+
+.verify-two-col{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start;}
+
+.action-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;}
+
+.contra-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:var(--danger-tint);border:1px solid #F0C6C1;border-radius:var(--radius-md);
+  padding:16px 20px;margin-bottom:18px;flex-wrap:wrap;
+}
+.contra-banner-num{font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--danger-dark);}
+
+.challenge-panel{
+  border:1.5px solid var(--primary);border-radius:var(--radius-lg);
+  background:linear-gradient(180deg, var(--primary-tint) 0%, var(--surface) 90px);
+  padding:26px 28px;margin-top:8px;display:none;
+}
+.challenge-panel.open{display:block;}
+.challenge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:18px 0 22px;}
+.challenge-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px 18px;}
+.challenge-stat .cs-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;}
+.challenge-stat .cs-value{font-family:var(--font-mono);font-size:24px;font-weight:700;color:var(--text);}
+.challenge-vs{display:flex;align-items:center;gap:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px 20px;margin-bottom:18px;}
+.challenge-vs .vs-item{flex:1;text-align:center;}
+.challenge-vs .vs-value{font-family:var(--font-mono);font-size:30px;font-weight:700;}
+.challenge-vs .vs-value.hi{color:var(--danger-dark);}
+.challenge-vs .vs-value.lo{color:var(--success-dark);}
+.challenge-vs .vs-label{font-size:12px;color:var(--muted);margin-top:4px;}
+.challenge-vs .vs-div{width:1px;height:44px;background:var(--border);}
+.interp-block{border-top:1px solid var(--border);padding-top:16px;margin-top:4px;}
+.interp-block h4{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.interp-block p{font-size:13.5px;color:var(--text-secondary);line-height:1.6;margin-bottom:14px;}
+
+.export-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border:1px dashed var(--border-strong);border-radius:var(--radius-md);padding:18px 22px;margin-top:8px;background:var(--surface-alt);
+}
+.export-bar-text{font-size:13px;color:var(--text-secondary);max-width:440px;}
+.export-bar-text strong{color:var(--text);}
+
+/* Positioning strip: existing insight -> new verification feature */
+.positioning-strip{
+  display:flex;align-items:center;gap:16px;
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:13px 20px;
+  margin-bottom:26px;
+  flex-wrap:wrap;
+}
+.positioning-col{flex:1;min-width:200px;}
+.positioning-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:3px;}
+.positioning-col.is-new .positioning-label{color:var(--accent-dark);}
+.positioning-value{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.3;}
+.positioning-col.is-new .positioning-value{color:var(--accent-dark);}
+.positioning-arrow{color:var(--border-strong);flex-shrink:0;display:flex;}
+
+/* Hero stats: the "5-second" explicit verification result */
+.verify-hero-stats{
+  display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  margin-bottom:34px;
+}
+.hero-stat{background:var(--surface);padding:20px 22px;}
+.hero-stat-value{font-family:var(--font-mono);font-weight:700;font-size:28px;color:var(--text);line-height:1;margin-bottom:8px;letter-spacing:-0.01em;}
+.hero-stat-label{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.4;}
+.hero-stat.primary{background:var(--primary-tint);}
+.hero-stat.primary .hero-stat-value{color:var(--primary);font-size:32px;}
+.hero-stat.primary .hero-stat-label{color:var(--primary-dark);}
+.hero-stat.warn .hero-stat-value{color:var(--danger-dark);}
+.hero-stat.warn .hero-stat-label{color:var(--danger-dark);}
+
+/* ==== MODALS ==== */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,20,28,0.55);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:24px;
+}
+.modal-backdrop.active{display:flex;}
+.modal{
+  background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);
+  width:100%;max-height:88vh;overflow-y:auto;
+  animation:modalIn .18s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(0.98);}to{opacity:1;transform:none;}}
+.modal-evidence{max-width:760px;}
+.modal-followup{max-width:480px;}
+.modal-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:20px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2;
+}
+.modal-head-title{font-size:17px;}
+.modal-head-sub{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.modal-close{
+  background:var(--surface-sunken);border:none;border-radius:99px;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;color:var(--text-secondary);flex-shrink:0;
+}
+.modal-close:hover{background:var(--border);color:var(--text);}
+.modal-body{padding:24px;}
+
+/* Respondent meta grid inside modal */
+.meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.meta-item{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;}
+.meta-item .m-label{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;}
+.meta-item .m-value{font-size:13px;color:var(--text);font-weight:600;}
+
+/* Video player simulation */
+.video-player{
+  background:#12161d;
+  border-radius:var(--radius-md);
+  overflow:hidden;
+  margin-bottom:22px;
+  border:1px solid #1F2530;
+}
+.video-stage{
+  position:relative;
+  aspect-ratio:16/9;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(135deg, #171c25 0 2px, #12161d 2px 26px);
+  color:#7C8AA0;
+}
+.video-stage-label{
+  position:absolute;top:14px;left:16px;
+  font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:#5C6982;font-weight:700;
+}
+.video-avatar{
+  width:74px;height:74px;border-radius:99px;background:#232A38;border:1px solid #2E3648;
+  display:flex;align-items:center;justify-content:center;color:#647089;
+}
+.video-play-btn{
+  position:absolute;
+  width:58px;height:58px;border-radius:99px;
+  background:rgba(255,255,255,0.94);border:none;
+  display:flex;align-items:center;justify-content:center;color:var(--primary-dark);
+  box-shadow:0 6px 20px rgba(0,0,0,0.35);
+  transition:transform .12s ease;
+}
+.video-play-btn:hover{transform:scale(1.06);}
+.video-play-btn svg{margin-left:3px;}
+.video-controls{
+  padding:11px 14px 13px;display:flex;align-items:center;gap:12px;background:#171c25;
+}
+.video-time{font-family:var(--font-mono);font-size:11.5px;color:#9AA6BA;white-space:nowrap;}
+.video-progress-track{
+  flex:1;height:4px;border-radius:99px;background:#2C3444;cursor:pointer;position:relative;
+}
+.video-progress-fill{height:100%;border-radius:99px;background:var(--accent);width:0%;transition:width .1s linear;}
+.video-ctrl-btn{background:none;border:none;color:#B7C1D3;padding:5px;border-radius:6px;display:flex;}
+.video-ctrl-btn:hover{color:#fff;background:rgba(255,255,255,0.08);}
+
+/* Transcript */
+.transcript-list{display:flex;flex-direction:column;gap:2px;}
+.transcript-line{
+  display:flex;gap:14px;padding:9px 10px;border-radius:8px;background:none;border:none;text-align:left;width:100%;
+}
+.transcript-line:hover{background:var(--surface-alt);}
+.transcript-line.is-active{background:var(--accent-tint);}
+.t-time{font-family:var(--font-mono);font-size:12px;color:var(--muted);flex-shrink:0;width:40px;padding-top:1px;font-weight:600;}
+.t-text{font-size:13.5px;color:var(--text-secondary);line-height:1.6;}
+.t-highlight{background:#FCEFAE;color:#4A3B00;border-radius:3px;padding:0 2px;font-weight:600;}
+
+/* Followup modal */
+.followup-block{margin-bottom:18px;}
+.followup-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:6px;}
+.followup-question{
+  font-family:var(--font-display);font-size:16.5px;line-height:1.5;color:var(--text);
+  background:var(--primary-tint);border-radius:var(--radius-sm);padding:14px 16px;border-left:3px solid var(--primary);
+}
+.followup-value{font-size:13.5px;color:var(--text-secondary);font-weight:600;}
+
+/* ==== RESPONSIVE ==== */
+@media (max-width:1080px){
+  .stat-grid{grid-template-columns:repeat(3,1fr);}
+  .summary-strip{grid-template-columns:repeat(3,1fr);}
+  .resp-grid{grid-template-columns:1fr;}
+  .verify-two-col{grid-template-columns:1fr;}
+  .meta-grid{grid-template-columns:repeat(2,1fr);}
+  .challenge-grid{grid-template-columns:1fr;}
+  .verify-hero-stats{grid-template-columns:1fr;}
+}
+@media (max-width:860px){
+  :root{--sidebar-w:72px;}
+  .sidebar-brand-name,.nav-item span.nav-label,.sidebar-footer,.sidebar-section-label{display:none;}
+  .sidebar-brand{justify-content:center;padding:18px 0;}
+  .nav-item{justify-content:center;padding:11px;}
+  .nav-badge{display:none;}
+  .workspace-pill span{display:none;}
+  .view{padding:20px 16px 50px;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .summary-strip{grid-template-columns:repeat(2,1fr);}
+  .verify-body{padding:26px 18px 70px;}
+  .verify-header{flex-direction:column;}
+  .verify-header-right{align-self:flex-start;}
+  .positioning-strip{flex-direction:column;align-items:flex-start;}
+  .positioning-arrow{transform:rotate(90deg);}
+}
+@media (max-width:600px){
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .summary-strip{grid-template-columns:1fr 1fr;}
+  .meta-grid{grid-template-columns:1fr 1fr;}
+  .table-wrap{overflow-x:auto;}
+  .modal{max-height:94vh;}
+  .verify-metric-pct{font-size:32px;}
+  .formula-card{flex-direction:column;align-items:flex-start;gap:16px;}
+  .formula-note{margin-left:0;max-width:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-mark">V</div>
+      <div class="sidebar-brand-name">Voxpopme</div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Primary">
+      <button class="nav-item active" data-view="dashboard" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="projects">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5a2 2 0 0 1 2-2h3.6l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10z"/></svg>
+        <span class="nav-label">Projects</span>
+      </button>
+      <button class="nav-item" data-view="insights">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4M12 2.5a6.7 6.7 0 0 0-3.8 12.2c.55.47.8 1.1.8 1.8v.4h6v-.4c0-.7.25-1.33.8-1.8A6.7 6.7 0 0 0 12 2.5z"/></svg>
+        <span class="nav-label">AI Insights</span>
+        <span class="nav-badge">24</span>
+      </button>
+      <button class="nav-item" data-view="evidence">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 3.4V11c0 4.9-3.2 8.4-7.5 9.9-4.3-1.5-7.5-5-7.5-9.9V5.9L12 2.5z"/><path d="M8.7 11.6l2.2 2.2 4.2-4.4"/></svg>
+        <span class="nav-label">Evidence</span>
+      </button>
+      <div class="sidebar-section-label">Workspace</div>
+      <button class="nav-item" data-view="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.5M12 18.3v2.5M20.8 12h-2.5M5.7 12H3.2M18.1 5.9l-1.75 1.75M7.65 16.35l-1.75 1.75M18.1 18.1l-1.75-1.75M7.65 7.65 5.9 5.9"/></svg>
+        <span class="nav-label">Settings</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <strong>Prototype dataset</strong><br>Synthetic research responses
+    </div>
+  </aside>
+
+  <!-- ============ MAIN COLUMN ============ -->
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="topbarCrumb">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="workspace-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v3"/></svg>
+          <span>Consumer Insights Workspace</span>
+        </div>
+        <div class="user-pill">
+          <div class="user-avatar">R</div>
+          <span>Researcher</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ===================== DASHBOARD VIEW ===================== -->
+      <section id="view-dashboard" class="view active">
+        <div class="section-eyebrow">Overview</div>
+        <h1 class="section-title" style="font-size:26px;margin-bottom:6px;">Good afternoon</h1>
+        <p class="section-sub" style="margin-bottom:26px;">Here's what's happening across your research workspace.</p>
+
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">Active Projects</div><div class="stat-value">3</div></div>
+          <div class="stat-card accent"><div class="stat-label">AI Insights</div><div class="stat-value">24</div></div>
+          <div class="stat-card"><div class="stat-label">Insights Verified</div><div class="stat-value">17</div></div>
+          <div class="stat-card warn"><div class="stat-label">Needing Review</div><div class="stat-value">4</div></div>
+          <div class="stat-card danger"><div class="stat-label">Research Gaps</div><div class="stat-value">3</div></div>
+        </div>
+
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-title">Your projects</h2>
+          </div>
+        </div>
+
+        <div class="project-card" style="cursor:pointer;" id="dashProjectCard" tabindex="0" role="button">
+          <div>
+            <div class="project-card-title">Premium Product Concept Test</div>
+            <div class="project-card-meta">
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>200 responses</span>
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>3 markets</span>
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4M12 2.5a6.7 6.7 0 0 0-3.8 12.2c.55.47.8 1.1.8 1.8v.4h6v-.4c0-.7.25-1.33.8-1.8A6.7 6.7 0 0 0 12 2.5z"/></svg>24 AI insights</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="dashOpenInsightsBtn">Open Insights</button>
+        </div>
+      </section>
+
+      <!-- ===================== PROJECTS VIEW ===================== -->
+      <section id="view-projects" class="view">
+        <div class="section-eyebrow">Projects</div>
+        <h1 class="section-title" style="font-size:24px;margin-bottom:20px;">All projects</h1>
+        <div class="project-card" style="cursor:pointer;margin-bottom:14px;" id="projectsCardOpen" tabindex="0" role="button">
+          <div>
+            <div class="project-card-title">Premium Product Concept Test</div>
+            <div class="project-card-meta">
+              <span>200 responses</span><span>UK · Germany · US</span><span>Collected March 2026</span>
+            </div>
+          </div>
+          <button class="btn btn-primary">Open Insights</button>
+        </div>
+        <div class="project-card" style="opacity:0.55;">
+          <div>
+            <div class="project-card-title">Onboarding Friction Study</div>
+            <div class="project-card-meta"><span>140 responses</span><span>US</span><span>Collected January 2026</span></div>
+          </div>
+          <button class="btn btn-secondary" disabled>Coming soon</button>
+        </div>
+        <div class="project-card" style="opacity:0.55;margin-top:14px;">
+          <div>
+            <div class="project-card-title">Churn Exit Interviews Q1</div>
+            <div class="project-card-meta"><span>86 responses</span><span>UK · Germany</span><span>Collected February 2026</span></div>
+          </div>
+          <button class="btn btn-secondary" disabled>Coming soon</button>
+        </div>
+      </section>
+
+      <!-- ===================== AI INSIGHTS VIEW ===================== -->
+      <section id="view-insights" class="view">
+        <div class="section-eyebrow">Premium Product Concept Test</div>
+        <h1 class="section-title" style="font-size:24px;">AI Insights</h1>
+        <p class="section-sub">200 responses · 3 markets · March 2026 · Avg. response length 58s</p>
+
+        <div class="card card-pad" style="margin-bottom:26px;background:var(--primary-tint);border-color:#CFE0EF;">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);margin-bottom:6px;">Research question</div>
+          <div style="font-family:var(--font-display);font-size:19px;line-height:1.4;color:var(--text);">What are the biggest barriers to purchasing the premium subscription?</div>
+        </div>
+
+        <div class="tabbar">
+          <button class="tab-btn active" data-subtab="insights-list">AI Insights</button>
+          <button class="tab-btn" data-subtab="insights-respondents">Respondents</button>
+        </div>
+
+        <div id="subtab-insights-list" class="subtab-panel">
+          <div id="insightCardsContainer" class="insight-list"></div>
+        </div>
+
+        <div id="subtab-insights-respondents" class="subtab-panel hidden">
+          <div class="card card-pad" style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Underlying respondent dataset</div>
+              <p style="color:var(--muted);font-size:13.5px;max-width:520px;line-height:1.6;">
+                200 respondents total · 47 classified as supporting the price-barrier insight · 11 contradictory · 153 excluded or unrelated.
+                Open the full evidence browser to search, filter, and inspect individual respondents.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="openEvidenceBrowserBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 3.4V11c0 4.9-3.2 8.4-7.5 9.9-4.3-1.5-7.5-5-7.5-9.9V5.9L12 2.5z"/></svg>
+              Open Evidence Browser
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== EVIDENCE VIEW ===================== -->
+      <section id="view-evidence" class="view">
+        <div class="section-eyebrow">Premium Product Concept Test</div>
+        <h1 class="section-title" style="font-size:24px;">Evidence browser</h1>
+        <p class="section-sub">Inspect the underlying respondent dataset behind every AI insight.</p>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="respSearchInput" placeholder="Search responses…" aria-label="Search respondents">
+          </div>
+          <select class="select-filter" id="marketFilter" aria-label="Filter by market">
+            <option value="all">All markets</option>
+            <option value="Germany">Germany</option>
+            <option value="UK">UK</option>
+            <option value="US">US</option>
+          </select>
+          <select class="select-filter" id="customerFilter" aria-label="Filter by customer type">
+            <option value="all">All customers</option>
+            <option value="Existing">Existing</option>
+            <option value="Prospective">Prospective</option>
+          </select>
+          <div class="filter-chips" id="classificationFilterChips" role="group" aria-label="Filter by classification">
+            <button class="filter-chip active" data-classification="all">All</button>
+            <button class="filter-chip" data-classification="supporting">Supporting</button>
+            <button class="filter-chip" data-classification="contradictory">Contradictory</button>
+            <button class="filter-chip" data-classification="excluded">Excluded</button>
+          </div>
+        </div>
+
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="respondentCountLabel">Showing 24 of 200 respondents (representative sample)</p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Respondent</th>
+                <th>Age</th>
+                <th>Market</th>
+                <th>Customer Type</th>
+                <th>Price Mention</th>
+                <th>Classification</th>
+                <th>Evidence</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="respondentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== SETTINGS VIEW ===================== -->
+      <section id="view-settings" class="view">
+        <div class="section-eyebrow">Workspace</div>
+        <h1 class="section-title" style="font-size:24px;margin-bottom:20px;">Settings</h1>
+        <div class="card card-pad" style="max-width:520px;">
+          <div style="font-weight:700;margin-bottom:14px;font-size:14px;">Verification defaults</div>
+          <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13.5px;color:var(--text-secondary);">
+            Show contradictory evidence by default
+            <input type="checkbox" checked>
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13.5px;color:var(--text-secondary);">
+            Require segment check before export
+            <input type="checkbox" checked>
+          </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:13.5px;color:var(--text-secondary);">
+            Warn on headline figures without context
+            <input type="checkbox" checked>
+          </label>
+        </div>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:16px;">Settings are illustrative only in this prototype.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ============ VERIFICATION WORKSPACE (FULL SCREEN) ============ -->
+<div id="verifyOverlay" class="verify-overlay" role="dialog" aria-modal="true" aria-label="Insight Verification">
+  <div class="verify-topbar">
+    <div class="verify-topbar-left">
+      <button class="verify-back" id="verifyBackBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to Insights
+      </button>
+      <div class="verify-topbar-title">Insight Verification · <strong id="verifyTopbarInsight">—</strong></div>
+    </div>
+    <button class="modal-close" id="verifyCloseBtn" aria-label="Close verification">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="verify-body">
+    <div id="verifyPositioningStrip" class="positioning-strip"></div>
+    <div id="verifyLoading" class="verify-loading">
+      <div class="verify-loading-spinner"></div>
+      <div>
+        <div class="verify-loading-text" id="verifyLoadingText">Analyzing evidence…</div>
+      </div>
+    </div>
+    <div id="verifyContent" class="verify-content"></div>
+  </div>
+</div>
+
+<!-- ============ EVIDENCE MODAL ============ -->
+<div id="evidenceModalBackdrop" class="modal-backdrop">
+  <div class="modal modal-evidence" role="dialog" aria-modal="true" aria-labelledby="evidenceModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title" id="evidenceModalTitle">Respondent</div>
+        <div class="modal-head-sub" id="evidenceModalSub">Video and transcript evidence</div>
+      </div>
+      <button class="modal-close" id="evidenceModalCloseBtn" aria-label="Close respondent evidence">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="evidenceModalBody"></div>
+  </div>
+</div>
+
+<!-- ============ FOLLOW-UP QUESTION MODAL ============ -->
+<div id="followupModalBackdrop" class="modal-backdrop">
+  <div class="modal modal-followup" role="dialog" aria-modal="true" aria-labelledby="followupModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title" id="followupModalTitle">Create follow-up question</div>
+        <div class="modal-head-sub">Suggested next step for this research gap</div>
+      </div>
+      <button class="modal-close" id="followupModalCloseBtn" aria-label="Close follow-up suggestion">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="followupModalBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA MODEL — all figures are synthetic and internally consistent
+// ============================================================
+
+const PROJECT = {
+  name: "Premium Product Concept Test",
+  responses: 200,
+  markets: ["UK", "Germany", "US"],
+  period: "March 2026",
+  audience: "Existing + prospective customers",
+  avgLength: "58 seconds",
+  researchQuestion: "What are the biggest barriers to purchasing the premium subscription?"
+};
+
+// Master respondent sample for the PRICE BARRIER theme (representative subset of 200).
+// classification: 'supporting' | 'contradictory' | 'neutral' | 'excluded'
+const RESPONDENTS = [
+  { id: 12,  age: 29, gender: "Male",       market: "UK",      customerType: "Prospective", classification: "supporting",
+    quote: "The features are great, but \u00A315 a month adds up if you're not using it every week.",
+    context: "\u201CI've been using the free plan for about six months.\u201D",
+    highlight: "\u00A315 a month adds up if you're not using it every week",
+    timestamp: "00:22", duration: "00:47" },
+  { id: 32,  age: 24, gender: "Female",     market: "Germany", customerType: "Existing", classification: "supporting",
+    quote: "I like the product, but I think the subscription is too expensive for what I would use.",
+    context: "\u201CI like the product because it's saved me a lot of time.\u201D",
+    highlight: "the subscription is too expensive for what I would use",
+    timestamp: "00:17", duration: "00:51" },
+  { id: 51,  age: 22, gender: "Female",     market: "UK",      customerType: "Prospective", classification: "supporting",
+    quote: "I wouldn't pay that much for the premium plan.",
+    context: "\u201CThe extra features look nice, honestly.\u201D",
+    highlight: "I wouldn't pay that much for the premium plan",
+    timestamp: "00:29", duration: "00:44" },
+  { id: 58,  age: 27, gender: "Male",       market: "US",      customerType: "Prospective", classification: "supporting",
+    quote: "It's a nice upgrade, but $22 a month is a hard sell for features I'd use occasionally.",
+    context: "\u201CI tried the trial for about two weeks.\u201D",
+    highlight: "$22 a month is a hard sell for features I'd use occasionally",
+    timestamp: "00:34", duration: "00:58" },
+  { id: 67,  age: 31, gender: "Non-binary", market: "US",      customerType: "Existing", classification: "supporting",
+    quote: "The free version covers most of what I need, so the price is difficult to justify.",
+    context: "\u201COverall I've been pretty happy with the basic plan.\u201D",
+    highlight: "the price is difficult to justify",
+    timestamp: "00:19", duration: "00:49" },
+  { id: 77,  age: 26, gender: "Female",     market: "Germany", customerType: "Prospective", classification: "supporting",
+    quote: "Honestly the price is what's holding me back, everything else is fine.",
+    context: "\u201CI'd recommend it to a friend already, to be fair.\u201D",
+    highlight: "the price is what's holding me back",
+    timestamp: "00:15", duration: "00:40" },
+  { id: 91,  age: 24, gender: "Male",       market: "Germany", customerType: "Existing", classification: "supporting",
+    quote: "I like the features, but \u20AC19 feels expensive.",
+    context: "\u201CThe interface is a lot cleaner than what I used before.\u201D",
+    highlight: "\u20AC19 feels expensive",
+    timestamp: "00:24", duration: "00:53" },
+  { id: 99,  age: 33, gender: "Female",     market: "UK",      customerType: "Existing", classification: "supporting",
+    quote: "Every time I think about upgrading, the price talks me out of it.",
+    context: "\u201CI've looked at the upgrade page a few times now.\u201D",
+    highlight: "the price talks me out of it",
+    timestamp: "00:31", duration: "01:02" },
+  { id: 103, age: 28, gender: "Male",       market: "US",      customerType: "Prospective", classification: "supporting",
+    quote: "The subscription is more than I expected.",
+    context: "\u201CI compared a couple of plans before this call.\u201D",
+    highlight: "more than I expected",
+    timestamp: "00:12", duration: "00:38" },
+  { id: 141, age: 21, gender: "Female",     market: "UK",      customerType: "Prospective", classification: "supporting",
+    quote: "Price is probably the biggest reason I wouldn't sign up.",
+    context: "\u201CEverything else about it seems solid.\u201D",
+    highlight: "Price is probably the biggest reason I wouldn't sign up",
+    timestamp: "00:26", duration: "00:45" },
+
+  { id: 14,  age: 35, gender: "Male",       market: "Germany", customerType: "Existing", classification: "contradictory",
+    quote: "I actually think the price is reasonable.",
+    context: "\u201CI was skeptical going in, if I'm honest.\u201D",
+    highlight: "I actually think the price is reasonable",
+    timestamp: "00:20", duration: "00:46" },
+  { id: 45,  age: 40, gender: "Female",     market: "US",      customerType: "Existing", classification: "contradictory",
+    quote: "For what you get, I don't think it's overpriced at all.",
+    context: "\u201CI use most of the premium features weekly.\u201D",
+    highlight: "I don't think it's overpriced at all",
+    timestamp: "00:16", duration: "00:41" },
+  { id: 88,  age: 30, gender: "Male",       market: "Germany", customerType: "Prospective", classification: "contradictory",
+    quote: "Price wouldn't stop me from buying.",
+    context: "\u201CIt's more about whether I'll actually use it.\u201D",
+    highlight: "Price wouldn't stop me from buying",
+    timestamp: "00:28", duration: "00:52" },
+  { id: 121, age: 37, gender: "Female",     market: "UK",      customerType: "Existing", classification: "contradictory",
+    quote: "The cost is fair considering the features.",
+    context: "\u201CI compared it against two competitors.\u201D",
+    highlight: "The cost is fair considering the features",
+    timestamp: "00:33", duration: "00:57" },
+  { id: 162, age: 44, gender: "Male",       market: "US",      customerType: "Prospective", classification: "contradictory",
+    quote: "I'd happily pay more if it saved me time.",
+    context: "\u201CTime is the thing I'm shortest on right now.\u201D",
+    highlight: "I'd happily pay more if it saved me time",
+    timestamp: "00:21", duration: "00:44" },
+
+  { id: 23,  age: 26, gender: "Female",     market: "US",      customerType: "Prospective", classification: "neutral",
+    quote: "I saw the price on the pricing page before I started the trial.",
+    context: "\u201CI signed up for the trial about a week ago.\u201D",
+    highlight: "I saw the price on the pricing page",
+    timestamp: "00:09", duration: "00:36" },
+  { id: 76,  age: 32, gender: "Male",       market: "Germany", customerType: "Existing", classification: "neutral",
+    quote: "I compared the price to a couple of other tools I already use.",
+    context: "\u201CI wanted to see how it stacked up.\u201D",
+    highlight: "I compared the price to a couple of other tools",
+    timestamp: "00:14", duration: "00:39" },
+  { id: 134, age: 29, gender: "Female",     market: "UK",      customerType: "Prospective", classification: "neutral",
+    quote: "The price was somewhere in the middle of what I expected, nothing stood out.",
+    context: "\u201CI didn't really have a strong reaction either way.\u201D",
+    highlight: "nothing stood out",
+    timestamp: "00:18", duration: "00:42" },
+
+  { id: 5,   age: 25, gender: "Male",       market: "UK",      customerType: "Prospective", classification: "excluded",
+    quote: "I'm just not sure I'd use it enough to make it worth switching from what I have now.",
+    context: "\u201CI've been using a different tool for about a year.\u201D",
+    highlight: "not sure I'd use it enough",
+    timestamp: "00:11", duration: "00:35" },
+  { id: 19,  age: 38, gender: "Female",     market: "US",      customerType: "Existing", classification: "excluded",
+    quote: "The onboarding felt a bit confusing at first, but I got the hang of it.",
+    context: "\u201CI had a few questions in the first week.\u201D",
+    highlight: "The onboarding felt a bit confusing",
+    timestamp: "00:08", duration: "00:33" },
+  { id: 40,  age: 27, gender: "Male",       market: "Germany", customerType: "Prospective", classification: "excluded",
+    quote: "I'd want to see a few more integrations before I commit to anything.",
+    context: "\u201COur team uses a lot of different tools.\u201D",
+    highlight: "a few more integrations before I commit",
+    timestamp: "00:23", duration: "00:48" },
+  { id: 63,  age: 34, gender: "Female",     market: "US",      customerType: "Existing", classification: "excluded",
+    quote: "Customer support was really responsive when I had an issue.",
+    context: "\u201CI reached out about a billing question.\u201D",
+    highlight: "Customer support was really responsive",
+    timestamp: "00:13", duration: "00:37" },
+  { id: 150, age: 23, gender: "Male",       market: "UK",      customerType: "Prospective", classification: "excluded",
+    quote: "I just haven't gotten around to trying the premium features yet.",
+    context: "\u201CIt's been on my list for a while.\u201D",
+    highlight: "haven't gotten around to trying",
+    timestamp: "00:10", duration: "00:30" },
+  { id: 188, age: 41, gender: "Female",     market: "Germany", customerType: "Existing", classification: "excluded",
+    quote: "I switched teams recently so I haven't needed the extra features.",
+    context: "\u201CMy role changed at the start of the year.\u201D",
+    highlight: "haven't needed the extra features",
+    timestamp: "00:16", duration: "00:40" }
+];
+
+// Secondary sample for the "unclear value" theme (Insight 2)
+const VALUE_RESPONDENTS = [
+  { id: 7,   age: 26, gender: "Male",   market: "US",      customerType: "Prospective", classification: "supporting",
+    quote: "I looked at the premium page twice and still couldn't tell what I'd actually get.",
+    context: "\u201CI wanted to understand the upgrade before trying it.\u201D",
+    highlight: "still couldn't tell what I'd actually get",
+    timestamp: "00:19", duration: "00:44" },
+  { id: 29,  age: 31, gender: "Female", market: "Germany", customerType: "Existing", classification: "supporting",
+    quote: "The features list reads like it's for a different kind of user than me.",
+    context: "\u201CI read through the comparison table twice.\u201D",
+    highlight: "reads like it's for a different kind of user than me",
+    timestamp: "00:25", duration: "00:50" },
+  { id: 54,  age: 24, gender: "Male",   market: "UK",      customerType: "Prospective", classification: "supporting",
+    quote: "I get that there's more in the premium plan, I just don't know if it's more for me.",
+    context: "\u201CI can see there are extra tools included.\u201D",
+    highlight: "I just don't know if it's more for me",
+    timestamp: "00:21", duration: "00:46" },
+  { id: 83,  age: 35, gender: "Female", market: "US",      customerType: "Existing", classification: "supporting",
+    quote: "Nothing in the upgrade screen told me what changes day to day if I pay.",
+    context: "\u201CI clicked through the upgrade flow out of curiosity.\u201D",
+    highlight: "what changes day to day if I pay",
+    timestamp: "00:14", duration: "00:37" },
+  { id: 118, age: 28, gender: "Male",   market: "Germany", customerType: "Prospective", classification: "supporting",
+    quote: "I'd need a clearer example of what premium actually unlocks before I'd consider it.",
+    context: "\u201CI'm the kind of person who needs a concrete example.\u201D",
+    highlight: "a clearer example of what premium actually unlocks",
+    timestamp: "00:30", duration: "00:55" },
+  { id: 175, age: 33, gender: "Female", market: "UK",      customerType: "Existing", classification: "contradictory",
+    quote: "Once I looked closer, the premium tier made a lot more sense than I expected.",
+    context: "\u201CAt first I skimmed past the plan comparison.\u201D",
+    highlight: "made a lot more sense than I expected",
+    timestamp: "00:27", duration: "00:51" },
+  { id: 196, age: 29, gender: "Male",   market: "US",      customerType: "Prospective", classification: "contradictory",
+    quote: "The comparison table on the pricing page actually cleared things up for me.",
+    context: "\u201CI almost skipped reading the pricing page.\u201D",
+    highlight: "actually cleared things up for me",
+    timestamp: "00:17", duration: "00:42" }
+];
+
+// ------------------------------------------------------------
+// AI-generated insight cards
+// ------------------------------------------------------------
+const INSIGHTS = [
+  {
+    id: "price-barrier",
+    title: "Price is the largest barrier",
+    description: "Respondents most frequently cited subscription cost as the reason they haven't upgraded to premium.",
+    percent: 23.5,
+    count: 47,
+    total: 200,
+    statusKey: "verified",
+    statusLabel: "Verified with caveats"
+  },
+  {
+    id: "unclear-value",
+    title: "Customers are concerned about unclear value",
+    description: "A recurring theme is uncertainty about what the premium tier actually adds for their specific use case.",
+    percent: 19,
+    count: 38,
+    total: 200,
+    statusKey: "needs-review",
+    statusLabel: "Needs Review"
+  },
+  {
+    id: "younger-price-sensitivity",
+    title: "Younger customers show stronger price sensitivity",
+    description: "Price concerns are not evenly distributed \u2014 respondents aged 18\u201324 raise it far more often than older segments.",
+    percent: 31,
+    count: null,
+    subtitle: "among respondents aged 18\u201324",
+    total: null,
+    statusKey: "evidence-available",
+    statusLabel: "Evidence Available"
+  }
+];
+
+const STATUS_META = {
+  "verified":            { label: "Verified",               badge: "badge-success", icon: "check" },
+  "verified-caveats":    { label: "Verified with caveats",  badge: "badge-success", icon: "check" },
+  "needs-review":        { label: "Needs Review",            badge: "badge-warning", icon: "warning" },
+  "needs-research":      { label: "Needs Research",          badge: "badge-danger",  icon: "warning" },
+  "evidence-available":  { label: "Evidence Available",      badge: "badge-accent",  icon: "eye" },
+  "contradictory":       { label: "Contradictory Evidence",  badge: "badge-danger",  icon: "warning" },
+  "segment-risk":        { label: "Segment Risk",            badge: "badge-warning", icon: "warning" }
+};
+
+// ------------------------------------------------------------
+// Segment breakdowns (shared)
+// ------------------------------------------------------------
+const SEGMENTS = {
+  age: [
+    { label: "18\u201324", value: 31 },
+    { label: "25\u201334", value: 24 },
+    { label: "35\u201344", value: 17 },
+    { label: "45+",   value: 12 }
+  ],
+  customerType: [
+    { label: "Existing customers",     value: 14 },
+    { label: "Prospective customers",  value: 31 }
+  ],
+  market: [
+    { label: "Germany", value: 28 },
+    { label: "UK",      value: 21 },
+    { label: "US",      value: 19 }
+  ]
+};
+
+// ------------------------------------------------------------
+// Full per-insight verification datasets
+// ------------------------------------------------------------
+const VERIFICATION = {
+
+  "price-barrier": {
+    claim: "Price is the largest barrier.",
+    count: 47, total: 200, percent: "23.5%",
+    statusKey: "verified-caveats",
+    supportText: "The result is supported by consistent respondent-level evidence.",
+    summary: [
+      { label: "Respondents",         value: 200 },
+      { label: "Relevant Responses",  value: 47 },
+      { label: "Mentions",            value: 53 },
+      { label: "Unique Respondents",  value: 47 },
+      { label: "Excluded",            value: 153, tone: "" },
+      { label: "Contradictory",       value: 11, tone: "danger" }
+    ],
+    calc: {
+      relevant: 47, total: 200, percent: "23.5%",
+      included: 47, includedDesc: "respondents clearly mentioned price as a barrier.",
+      excluded: 153, excludedDesc: "respondents did not mention price as a barrier.",
+      duplicate: 6, duplicateDesc: "additional mentions came from respondents already counted.",
+      note: "We count respondents, not raw mentions."
+    },
+    logicSteps: [
+      "Identify responses containing a price-related theme.",
+      "Determine whether price is described as a barrier.",
+      "Assign one respondent only once.",
+      "Remove duplicate mentions.",
+      "Exclude unrelated positive mentions.",
+      "Calculate percentage against all 200 respondents."
+    ],
+    mentions: { total: 53, negative: 47, neutral: 5, positive: 1 },
+    mentionsNote: "Only explicit price barriers are included in the headline result.",
+    qualityLevel: "High",
+    quality: [
+      { label: "Respondent coverage",     result: "Strong" },
+      { label: "Calculation consistency", result: "Strong" },
+      { label: "Evidence traceability",   result: "Strong" },
+      { label: "Segment consistency",     result: "Moderate" },
+      { label: "Contradictory evidence",  result: "Moderate" }
+    ],
+    supportingIds: [32, 51, 67, 91, 103, 141, 12, 58, 77, 99],
+    supportingSet: RESPONDENTS,
+    evidenceBadgeLabel: "Price barrier",
+    supportingNote: "47 respondents were classified as describing price as a purchasing barrier.",
+    contradictoryIds: [14, 88, 121, 45, 162],
+    contradictorySet: RESPONDENTS,
+    contradictoryCount: 11,
+    contradictoryRate: "5.5%",
+    contradictoryNote: "The majority pattern remains consistent for the insight, but contradictory responses exist and should be considered.",
+    challenge: {
+      contradictoryCount: 11,
+      segmentCount: 2,
+      vsLabelA: "First-time users", vsValueA: "31%",
+      vsLabelB: "Existing customers", vsValueB: "14%",
+      interpretation: "The headline result is directionally supported, but price sensitivity is concentrated among first-time customers.",
+      risk: "Using the overall 23.5% figure without segment context may hide a stronger issue among prospective customers."
+    },
+    segments: SEGMENTS,
+    segmentInsightAge: "Price sensitivity decreases steadily with age, from 31% among 18\u201324 respondents to 12% among those 45 and older.",
+    segmentInsightCustomer: "Price sensitivity is more concentrated among prospective customers.",
+    segmentInsightMarket: "Germany shows the strongest concentration of price concerns in this sample.",
+    trace: [
+      { label: "AI Insight", value: "\u201CPrice is the largest barrier\u201D" },
+      { label: "Respondents", value: "47 of 200" },
+      { label: "Mentions", value: "53 total" },
+      { label: "Duplicate mentions removed", value: "\u22126" },
+      { label: "Unique respondents", value: "47" },
+      { label: "Transcript evidence", value: "47 excerpts" },
+      { label: "Video timestamp", value: "e.g. 00:17" }
+    ],
+    recommendationOk: true,
+    recommendationTitle: "Insight can be used with context",
+    recommendationBody: "The insight is supported by respondent-level evidence, but the segment difference suggests researchers should avoid reporting the 23.5% headline figure without customer-type context.",
+    nextAction: "Investigate price sensitivity among prospective customers.",
+    followup: {
+      question: "What price would make the premium subscription feel too expensive for prospective customers?",
+      audience: "Prospective customers aged 18\u201334",
+      sample: "50\u2013100 respondents"
+    }
+  },
+
+  "unclear-value": {
+    claim: "Customers are concerned about unclear value.",
+    count: 38, total: 200, percent: "19%",
+    statusKey: "needs-review",
+    supportText: "The result is directionally supported, but evidence coverage is thinner than the price-barrier insight.",
+    summary: [
+      { label: "Respondents",         value: 200 },
+      { label: "Relevant Responses",  value: 38 },
+      { label: "Mentions",            value: 41 },
+      { label: "Unique Respondents",  value: 38 },
+      { label: "Excluded",            value: 162 },
+      { label: "Contradictory",       value: 7, tone: "danger" }
+    ],
+    calc: {
+      relevant: 38, total: 200, percent: "19%",
+      included: 38, includedDesc: "respondents described uncertainty about what premium adds for them.",
+      excluded: 162, excludedDesc: "respondents did not raise value clarity as a concern.",
+      duplicate: 3, duplicateDesc: "additional mentions came from respondents already counted.",
+      note: "We count respondents, not raw mentions."
+    },
+    logicSteps: [
+      "Identify responses containing a value-clarity theme.",
+      "Determine whether the respondent expresses genuine uncertainty (not just disinterest).",
+      "Assign one respondent only once.",
+      "Remove duplicate mentions.",
+      "Exclude unrelated feature requests.",
+      "Calculate percentage against all 200 respondents."
+    ],
+    mentions: { total: 41, negative: 38, neutral: 2, positive: 1 },
+    mentionsNote: "Only explicit statements of value confusion are included in the headline result.",
+    qualityLevel: "Moderate",
+    quality: [
+      { label: "Respondent coverage",     result: "Moderate" },
+      { label: "Calculation consistency", result: "Strong" },
+      { label: "Evidence traceability",   result: "Strong" },
+      { label: "Segment consistency",     result: "Moderate" },
+      { label: "Contradictory evidence",  result: "Weak" }
+    ],
+    supportingIds: [7, 29, 54, 83, 118],
+    supportingSet: VALUE_RESPONDENTS,
+    evidenceBadgeLabel: "Unclear value",
+    supportingNote: "38 respondents were classified as describing the premium value proposition as unclear.",
+    contradictoryIds: [175, 196],
+    contradictorySet: VALUE_RESPONDENTS,
+    contradictoryCount: 7,
+    contradictoryRate: "3.5%",
+    contradictoryNote: "A small number of respondents said the value became clear once they looked closer, which is worth noting alongside the headline figure.",
+    challenge: {
+      contradictoryCount: 7,
+      segmentCount: 2,
+      vsLabelA: "Prospective customers", vsValueA: "24%",
+      vsLabelB: "Existing customers", vsValueB: "11%",
+      interpretation: "Value confusion is directionally supported and, like price, skews toward customers who haven't used premium yet.",
+      risk: "Existing customers rarely raise this concern, so product-page copy changes should be tested with prospective customers first."
+    },
+    segments: {
+      age: [
+        { label: "18\u201324", value: 22 },
+        { label: "25\u201334", value: 21 },
+        { label: "35\u201344", value: 16 },
+        { label: "45+",   value: 13 }
+      ],
+      customerType: [
+        { label: "Existing customers",    value: 11 },
+        { label: "Prospective customers", value: 24 }
+      ],
+      market: [
+        { label: "UK",      value: 22 },
+        { label: "Germany", value: 18 },
+        { label: "US",      value: 17 }
+      ]
+    },
+    segmentInsightAge: "Value confusion is highest among 18\u201324 respondents but remains elevated through the 25\u201334 bracket too.",
+    segmentInsightCustomer: "Prospective customers are more than twice as likely to cite unclear value as existing customers.",
+    segmentInsightMarket: "The UK sample shows the strongest concentration of value-clarity concerns.",
+    trace: [
+      { label: "AI Insight", value: "\u201CCustomers are concerned about unclear value\u201D" },
+      { label: "Respondents", value: "38 of 200" },
+      { label: "Mentions", value: "41 total" },
+      { label: "Duplicate mentions removed", value: "\u22123" },
+      { label: "Unique respondents", value: "38" },
+      { label: "Transcript evidence", value: "38 excerpts" },
+      { label: "Video timestamp", value: "e.g. 00:19" }
+    ],
+    recommendationOk: true,
+    recommendationTitle: "Insight can be used with context",
+    recommendationBody: "The insight is supported, but evidence coverage is thinner than the price-barrier insight. Treat this as directional rather than conclusive until a larger sample confirms it.",
+    nextAction: "Run a smaller, targeted study on premium page comprehension.",
+    followup: {
+      question: "After reading the premium page, can you describe in your own words what you'd get for the price?",
+      audience: "Prospective customers, all markets",
+      sample: "30\u201350 respondents"
+    }
+  },
+
+  "younger-price-sensitivity": {
+    claim: "Younger customers show stronger price sensitivity.",
+    count: 20, total: 65, percent: "31%",
+    statusKey: "evidence-available",
+    supportText: "This is a segment-level claim: the percentage is calculated within the 18\u201324 age group, not against all 200 respondents.",
+    summary: [
+      { label: "Respondents (18\u201324)", value: 65 },
+      { label: "Relevant Responses",     value: 20 },
+      { label: "Mentions",               value: 21 },
+      { label: "Unique Respondents",     value: 20 },
+      { label: "Excluded",               value: 45 },
+      { label: "Contradictory",          value: 3, tone: "danger" }
+    ],
+    calc: {
+      relevant: 20, total: 65, percent: "31%",
+      included: 20, includedDesc: "respondents aged 18\u201324 clearly mentioned price as a barrier.",
+      excluded: 45, excludedDesc: "respondents aged 18\u201324 did not mention price as a barrier.",
+      duplicate: 1, duplicateDesc: "additional mention came from a respondent already counted.",
+      note: "The denominator here is the 18\u201324 age group (65 respondents), not the full 200."
+    },
+    logicSteps: [
+      "Filter the dataset to respondents aged 18\u201324 (65 of 200).",
+      "Within that group, identify responses containing a price-related theme.",
+      "Determine whether price is described as a barrier.",
+      "Assign one respondent only once and remove duplicate mentions.",
+      "Calculate percentage against the 18\u201324 group, not the full sample.",
+      "Compare against older age brackets for context."
+    ],
+    mentions: { total: 21, negative: 20, neutral: 1, positive: 0 },
+    mentionsNote: "Only explicit price barriers within the 18\u201324 group are included in this figure.",
+    qualityLevel: "Moderate",
+    quality: [
+      { label: "Respondent coverage",     result: "Moderate" },
+      { label: "Calculation consistency", result: "Strong" },
+      { label: "Evidence traceability",   result: "Strong" },
+      { label: "Segment consistency",     result: "Strong" },
+      { label: "Contradictory evidence",  result: "Moderate" }
+    ],
+    supportingIds: [32, 51, 91, 141],
+    supportingSet: RESPONDENTS,
+    evidenceBadgeLabel: "Price barrier · 18\u201324",
+    supportingNote: "20 respondents aged 18\u201324 were classified as describing price as a purchasing barrier; 4 representative transcripts are shown below.",
+    contradictoryIds: [],
+    contradictorySet: RESPONDENTS,
+    contradictoryCount: 3,
+    contradictoryRate: "4.6%",
+    contradictoryNote: "A small number of respondents in this age group said price would not stop them from buying \u2014 worth reviewing before treating the segment as uniform.",
+    challenge: {
+      contradictoryCount: 3,
+      segmentCount: 4,
+      vsLabelA: "18\u201324", vsValueA: "31%",
+      vsLabelB: "45+", vsValueB: "12%",
+      interpretation: "The age gradient is consistent and holds up across markets, not just in aggregate.",
+      risk: "Applying the 31% figure to the whole customer base would overstate price sensitivity for customers aged 35 and older."
+    },
+    segments: SEGMENTS,
+    segmentInsightAge: "The 18\u201324 bracket shows nearly triple the price-concern rate of the 45+ bracket.",
+    segmentInsightCustomer: "Within the 18\u201324 group, prospective customers report price concerns more often than existing customers of the same age.",
+    segmentInsightMarket: "Younger respondents in Germany show the highest concentration of price concerns of any age-market combination.",
+    trace: [
+      { label: "AI Insight", value: "\u201CYounger customers show stronger price sensitivity\u201D" },
+      { label: "Age group", value: "18\u201324 (65 of 200)" },
+      { label: "Mentions", value: "21 total" },
+      { label: "Duplicate mentions removed", value: "\u22121" },
+      { label: "Unique respondents", value: "20" },
+      { label: "Transcript evidence", value: "20 excerpts" },
+      { label: "Video timestamp", value: "e.g. 00:17" }
+    ],
+    recommendationOk: true,
+    recommendationTitle: "Insight can be used with context",
+    recommendationBody: "The segment pattern is consistent and well-evidenced, but it should always be reported as an age-specific figure \u2014 not blended into the overall 23.5% headline.",
+    nextAction: "Investigate price sensitivity among prospective customers.",
+    followup: {
+      question: "What price would make the premium subscription feel too expensive for prospective customers?",
+      audience: "Prospective customers aged 18\u201334",
+      sample: "50\u2013100 respondents"
+    }
+  }
+};
+
+// App state
+const STATE = {
+  currentView: "dashboard",
+  currentVerification: null,
+  respondentSearch: "",
+  respondentMarket: "all",
+  respondentCustomer: "all",
+  respondentClassification: "all",
+  challengeOpen: false,
+  videoPlaying: false,
+  videoProgressPct: 0,
+  videoTimer: null
+};
+
+// ============================================================
+// ICONS — inline SVG, no external icon library
+// ============================================================
+const ICON_PATHS = {
+  check:      '<path d="M20 6 9 17l-5-5"/>',
+  warning:    '<path d="M12 2.5 22.5 21h-21L12 2.5z"/><path d="M12 9.5v5"/><path d="M12 17.5h.01"/>',
+  eye:        '<path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  play:       '<path d="M6 4l14 8-14 8V4z"/>',
+  pause:      '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+  download:   '<path d="M12 3v13"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/>',
+  close:      '<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+  arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  challenge:  '<path d="M4 21V4"/><path d="M4 4h11l-2 4 2 4H4"/>',
+  verification:'<path d="M12 2.5l7.5 3.4V11c0 4.9-3.2 8.4-7.5 9.9-4.3-1.5-7.5-5-7.5-9.9V5.9L12 2.5z"/><path d="M8.7 11.6l2.2 2.2 4.2-4.4"/>',
+  film:       '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  mute:       '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M16 8a5 5 0 0 1 0 8"/>',
+  expand:     '<path d="M9 18l6-6-6-6"/>',
+  users:      '<path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
+};
+function icon(name, size, cls){
+  size = size || 16;
+  const paths = ICON_PATHS[name] || "";
+  return '<svg class="'+(cls||'')+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg>';
+}
+function statusBadge(statusKey, size){
+  const meta = STATUS_META[statusKey] || STATUS_META["needs-review"];
+  return '<span class="badge '+meta.badge+'">'+icon(meta.icon, 12)+meta.label+'</span>';
+}
+function eqClass(result){
+  if(result === "Strong") return "eq-strong";
+  if(result === "Moderate") return "eq-moderate";
+  return "eq-weak";
+}
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str == null ? "" : String(str);
+  return div.innerHTML;
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function parseMMSS(s){
+  const parts = String(s).split(':').map(Number);
+  return parts[0]*60 + parts[1];
+}
+function formatMMSS(totalSec){
+  totalSec = Math.max(0, Math.round(totalSec));
+  const m = Math.floor(totalSec/60);
+  const s = totalSec % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function findResp(set, id){
+  return set.find(r => r.id === id);
+}
+function getRespondentById(datasetKey, id){
+  const set = datasetKey === 'value' ? VALUE_RESPONDENTS : RESPONDENTS;
+  return set.find(r => r.id === id);
+}
+function highlightQuote(quote, highlight){
+  const escapedQuote = escapeHtml(quote);
+  const escapedHighlight = escapeHtml(highlight);
+  if(!escapedHighlight || escapedQuote.indexOf(escapedHighlight) === -1) return escapedQuote;
+  return escapedQuote.split(escapedHighlight).join('<span class="t-highlight">'+escapedHighlight+'</span>');
+}
+
+// ============================================================
+// DASHBOARD / NAVIGATION
+// ============================================================
+function switchView(viewName){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + viewName);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    const isActive = n.getAttribute('data-view') === viewName;
+    n.classList.toggle('active', isActive);
+    if(isActive) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current');
+  });
+  const crumbs = {
+    dashboard: 'Dashboard',
+    projects: 'Projects',
+    insights: 'Premium Product Concept Test <span style="color:var(--border-strong);">/</span> <span class="crumb-current">AI Insights</span>',
+    evidence: 'Premium Product Concept Test <span style="color:var(--border-strong);">/</span> <span class="crumb-current">Evidence</span>',
+    settings: 'Settings'
+  };
+  document.getElementById('topbarCrumb').innerHTML = crumbs[viewName] || viewName;
+  STATE.currentView = viewName;
+  window.scrollTo(0,0);
+}
+
+function switchInsightsSubtab(tab){
+  document.querySelectorAll('#view-insights .tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-subtab') === tab));
+  document.getElementById('subtab-insights-list').classList.toggle('hidden', tab !== 'insights-list');
+  document.getElementById('subtab-insights-respondents').classList.toggle('hidden', tab !== 'insights-respondents');
+}
+
+// ============================================================
+// AI INSIGHTS CARDS
+// ============================================================
+function renderInsightCards(){
+  const container = document.getElementById('insightCardsContainer');
+  container.innerHTML = INSIGHTS.map(ins => {
+    const barPct = ins.percent;
+    const countLine = ins.count
+      ? ins.count + ' of ' + ins.total + ' respondents'
+      : (ins.subtitle || '');
+    return `
+    <article class="insight-card">
+      <div class="insight-card-top">
+        <div>
+          <h3 class="insight-card-title">${ins.title}</h3>
+          <p class="insight-card-desc">${ins.description}</p>
+        </div>
+        ${statusBadge(ins.statusKey)}
+      </div>
+      <div class="insight-card-metrics">
+        <div class="insight-card-pct">${ins.percent}%</div>
+        <div class="insight-card-count">${countLine}</div>
+      </div>
+      <div class="insight-card-bar"><div class="insight-card-bar-fill" style="width:${Math.min(100,barPct)}%"></div></div>
+      <div class="insight-card-actions">
+        <button class="btn btn-primary" data-action="verify-insight" data-insight-id="${ins.id}">
+          ${icon('verification',15)} Verify Insight
+        </button>
+        <button class="evidence-link" data-action="verify-insight" data-insight-id="${ins.id}">
+          ${icon('eye',13)} View evidence
+        </button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+// ============================================================
+// VERIFICATION WORKSPACE — full content builder
+// ============================================================
+function buildVerificationHTML(insightId){
+  const data = VERIFICATION[insightId];
+  if(!data) return '<p>No verification data available.</p>';
+  const datasetKey = data.supportingSet === VALUE_RESPONDENTS ? 'value' : 'price';
+  const negPct = Math.round((data.mentions.negative / data.mentions.total) * 100);
+  const neutralPct = Math.round((data.mentions.neutral / data.mentions.total) * 100);
+  const posPct = Math.max(0, 100 - negPct - neutralPct);
+
+  const supportingCards = data.supportingIds
+    .map(id => respondentCardHTML(findResp(data.supportingSet, id), { badgeLabel: data.evidenceBadgeLabel, datasetKey }))
+    .join('');
+
+  const contradictoryCards = data.contradictoryIds
+    .map(id => respondentCardHTML(findResp(data.contradictorySet, id), { isContra: true, datasetKey }))
+    .join('');
+
+  return `
+    <div class="verify-header">
+      <div class="verify-header-left">
+        <div class="verify-eyebrow">${icon('verification',14)} Insight Verification</div>
+        <h1 class="verify-claim">\u201C${data.claim}\u201D</h1>
+        <div class="verify-status-row">
+          ${statusBadge(data.statusKey)}
+          <span class="dataset-tag"><span class="dot"></span>Prototype dataset \u00B7 Synthetic research responses</span>
+        </div>
+        <p class="verify-support-text">${data.supportText}</p>
+      </div>
+      <div class="verify-header-right">
+        <div class="verified-stamp">${icon('verification',18)}<span class="stamp-text">Evidence<br>Checked</span></div>
+        <div class="verify-metric-block">
+          <div class="verify-metric-pct">${data.percent}</div>
+          <div class="verify-metric-frac">${data.count} / ${data.total} respondents</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verify-hero-stats">
+      <div class="hero-stat primary">
+        <div class="hero-stat-value">${data.percent}</div>
+        <div class="hero-stat-label">verified against respondent-level evidence</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">${data.count} / ${data.total}</div>
+        <div class="hero-stat-label">respondents</div>
+      </div>
+      <div class="hero-stat warn">
+        <div class="hero-stat-value">${data.contradictoryCount}</div>
+        <div class="hero-stat-label">contradictory ${data.contradictoryCount === 1 ? 'response' : 'responses'} found</div>
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      ${data.summary.map(s => `<div class="summary-cell ${s.tone === 'danger' ? 'danger' : ''}"><div class="s-label">${s.label}</div><div class="s-value">${s.value}</div></div>`).join('')}
+    </div>
+
+    <div class="section-block">
+      <div class="verify-eyebrow">Calculation</div>
+      <h2 class="verify-section-title">How was this calculated?</h2>
+      <p class="verify-section-sub">Every headline figure in Voxpopme traces back to a formula you can inspect \u2014 not a black box.</p>
+      <div class="formula-card">
+        <div class="formula-frac">
+          <span class="num">${data.calc.relevant} relevant respondents</span>
+          <span class="line"></span>
+          <span class="den">${data.calc.total} total respondents</span>
+        </div>
+        <div class="formula-eq">= ${data.calc.percent}</div>
+        <div class="formula-note">${data.calc.note}</div>
+      </div>
+      <div class="calc-mini-grid">
+        <div class="calc-mini"><div class="calc-mini-label">Included</div><div class="calc-mini-value">${data.calc.included}</div><div class="calc-mini-desc">${data.calc.includedDesc}</div></div>
+        <div class="calc-mini"><div class="calc-mini-label">Excluded</div><div class="calc-mini-value">${data.calc.excluded}</div><div class="calc-mini-desc">${data.calc.excludedDesc}</div></div>
+        <div class="calc-mini"><div class="calc-mini-label">Duplicate mentions</div><div class="calc-mini-value">${data.calc.duplicate}</div><div class="calc-mini-desc">${data.calc.duplicateDesc}</div></div>
+      </div>
+      <button class="expand-toggle" id="calcLogicToggle" data-action="toggle-calc-logic" aria-expanded="false">
+        ${icon('expand',14)} View calculation logic
+      </button>
+      <div class="expand-body" id="calcLogicBody">
+        <ol class="logic-steps">${data.logicSteps.map(s => `<li>${s}</li>`).join('')}</ol>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="verify-eyebrow">Mention Classification</div>
+      <h2 class="verify-section-title">Price-related mentions</h2>
+      <p class="verify-section-sub">The AI doesn't count every mention \u2014 each one is classified before it counts toward the headline figure.</p>
+      <div class="card card-pad">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
+          <div style="font-family:var(--font-mono);font-size:30px;font-weight:700;">${data.mentions.total}</div>
+          <div style="color:var(--muted);font-size:13px;">total price-related mentions</div>
+        </div>
+        <div class="stack-bar">
+          <div class="stack-seg-neg" style="width:${negPct}%"></div>
+          <div class="stack-seg-neutral" style="width:${neutralPct}%"></div>
+          <div class="stack-seg-pos" style="width:${posPct}%"></div>
+        </div>
+        <div class="stack-legend">
+          <span><span class="legend-dot" style="background:var(--danger)"></span>Negative price barrier \u00B7 ${data.mentions.negative}</span>
+          <span><span class="legend-dot" style="background:var(--muted-2)"></span>Neutral mention \u00B7 ${data.mentions.neutral}</span>
+          <span><span class="legend-dot" style="background:var(--success)"></span>Positive price comment \u00B7 ${data.mentions.positive}</span>
+        </div>
+        <p style="margin-top:16px;font-size:13px;color:var(--text-secondary);line-height:1.6;">${data.mentionsNote}</p>
+      </div>
+    </div>
+
+    <div class="verify-two-col section-block">
+      <div>
+        <div class="verify-eyebrow">Evidence Quality</div>
+        <h2 class="verify-section-title">${data.qualityLevel}</h2>
+        <div class="card card-pad">
+          <table class="eq-table"><tbody>
+            ${data.quality.map(q => `<tr><td>${q.label}</td><td><span class="eq-result ${eqClass(q.result)}">${q.result}</span></td></tr>`).join('')}
+          </tbody></table>
+        </div>
+      </div>
+      <div>
+        <div class="verify-eyebrow">Evidence Trace</div>
+        <h2 class="verify-section-title">Insight \u2192 evidence</h2>
+        <div class="card card-pad">
+          <div class="trace">
+            ${data.trace.map((t,i) => `<div class="trace-step"><div class="trace-node">${i+1}</div><div><div class="trace-label">${t.label}</div><div class="trace-value">${t.value}</div></div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="verify-eyebrow">Supporting Evidence</div>
+      <h2 class="verify-section-title">Supporting responses</h2>
+      <p class="verify-section-sub">${data.supportingNote}</p>
+      <div class="resp-grid">${supportingCards}</div>
+    </div>
+
+    <div class="section-block">
+      <div class="verify-eyebrow">Contradictory Evidence</div>
+      <h2 class="verify-section-title">${data.contradictoryCount} respondents challenge the conclusion</h2>
+      <div class="contra-banner">
+        <div>
+          <div style="font-weight:700;font-size:15px;margin-bottom:2px;">${data.contradictoryCount} / ${data.total} respondents</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);">Contradiction rate</div>
+        </div>
+        <div class="contra-banner-num">${data.contradictoryRate}</div>
+      </div>
+      ${contradictoryCards ? `<div class="resp-grid">${contradictoryCards}</div>` : `<p style="color:var(--muted);font-size:13px;">No individual transcripts from this narrow slice were included in the representative sample \u2014 see the Evidence browser for the full respondent set.</p>`}
+      <p style="margin-top:16px;font-size:13px;color:var(--text-secondary);max-width:680px;line-height:1.6;">${data.contradictoryNote}</p>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head-row">
+        <div>
+          <div class="verify-eyebrow">Stress Test</div>
+          <h2 class="verify-section-title">Challenge this result</h2>
+          <p class="verify-section-sub" style="margin-bottom:0;">Ask what evidence could prove this insight wrong before it goes in a report.</p>
+        </div>
+        <button class="btn btn-primary" id="challengeBtn" data-action="toggle-challenge" aria-expanded="false">
+          ${icon('challenge',15)} Challenge Result
+        </button>
+      </div>
+      <div class="challenge-panel" id="challengePanel">
+        <h3 style="font-size:16px;margin-bottom:4px;">Challenge Result</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">The system found:</p>
+        <div class="challenge-grid">
+          <div class="challenge-stat"><div class="cs-label">Contradictory respondents</div><div class="cs-value">${data.challenge.contradictoryCount}</div></div>
+          <div class="challenge-stat"><div class="cs-label">Important segments</div><div class="cs-value">${data.challenge.segmentCount}</div></div>
+        </div>
+        <div class="challenge-vs">
+          <div class="vs-item"><div class="vs-value hi">${data.challenge.vsValueA}</div><div class="vs-label">${data.challenge.vsLabelA}</div></div>
+          <div class="vs-div"></div>
+          <div class="vs-item"><div class="vs-value lo">${data.challenge.vsValueB}</div><div class="vs-label">${data.challenge.vsLabelB}</div></div>
+        </div>
+        <div class="interp-block">
+          <h4>Interpretation</h4>
+          <p>${data.challenge.interpretation}</p>
+          <h4>Potential risk</h4>
+          <p style="margin-bottom:0;">${data.challenge.risk}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="verify-eyebrow">Segment Breakdown</div>
+      <h2 class="verify-section-title">How the result changes across segments</h2>
+      <div class="pill-tabbar" role="tablist" aria-label="Segment view" style="margin-bottom:20px;">
+        <button class="pill-tab active" data-action="segment-tab" data-segment="age" role="tab" aria-selected="true">Age</button>
+        <button class="pill-tab" data-action="segment-tab" data-segment="customerType" role="tab" aria-selected="false">Customer Type</button>
+        <button class="pill-tab" data-action="segment-tab" data-segment="market" role="tab" aria-selected="false">Market</button>
+      </div>
+      <div class="card card-pad" id="segmentBarsContainer">${segmentBarsHTML(data, 'age')}</div>
+    </div>
+
+    <div class="section-block">
+      <div class="export-bar">
+        <div class="export-bar-text"><strong>Export Verification Summary</strong><br>Download a local text file with the calculation, evidence counts, segment findings, and recommendation. Nothing leaves your browser.</div>
+        <button class="btn btn-secondary" data-action="export-summary">${icon('download',15)} Export Verification Summary</button>
+      </div>
+    </div>
+
+    <div class="section-block" style="margin-bottom:10px;">
+      <div class="verify-eyebrow">Researcher Recommendation</div>
+      <div class="callout callout-success">
+        <div class="callout-icon">${icon('check',17)}</div>
+        <div>
+          <div class="callout-title">\u2705 ${data.recommendationTitle}</div>
+          <div class="callout-body">${data.recommendationBody}</div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(20,107,70,0.18);">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--success-dark);margin-bottom:6px;">Recommended next action</div>
+            <div style="font-weight:700;font-size:14.5px;margin-bottom:14px;color:var(--text);">${data.nextAction}</div>
+            <button class="btn btn-primary" data-action="open-followup">${icon('arrowRight',14)} Create Follow-up Question</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// VERIFICATION WORKSPACE — shared sub-renderers
+// ============================================================
+function respondentCardHTML(r, opts){
+  if(!r) return '';
+  opts = opts || {};
+  const isContra = !!opts.isContra;
+  const datasetKey = opts.datasetKey || 'price';
+  const badge = isContra
+    ? '<span class="badge badge-danger">'+icon('warning',11)+'Contradicts</span>'
+    : '<span class="badge badge-neutral">'+(opts.badgeLabel || 'Supporting')+'</span>';
+  return `
+    <div class="resp-card ${isContra ? 'is-contra' : ''}">
+      <div class="resp-card-head">
+        <div>
+          <div class="resp-id">Respondent #${r.id}</div>
+          <div class="resp-meta">Age: ${r.age} \u00B7 Market: ${r.market} \u00B7 ${r.customerType} customer</div>
+        </div>
+        ${badge}
+      </div>
+      <div class="resp-quote">\u201C${escapeHtml(r.quote)}\u201D</div>
+      <div class="resp-card-foot">
+        <span class="mono" style="font-size:11.5px;color:var(--muted);">${r.timestamp} / ${r.duration}</span>
+        <button class="btn btn-secondary btn-sm" data-action="view-evidence" data-resp-id="${r.id}" data-dataset="${datasetKey}">
+          ${icon('eye',13)} View Evidence
+        </button>
+      </div>
+    </div>`;
+}
+
+function segmentBarsHTML(data, key){
+  const rows = data.segments[key];
+  const max = Math.max.apply(null, rows.map(r => r.value));
+  const noteMap = { age: data.segmentInsightAge, customerType: data.segmentInsightCustomer, market: data.segmentInsightMarket };
+  const bars = rows.map(r => {
+    const pct = Math.max(6, Math.round((r.value / max) * 100));
+    const tone = r.value >= 25 ? 'is-high' : (r.value >= 18 ? 'is-mid' : '');
+    return `
+      <div class="seg-bar-row">
+        <div class="seg-bar-label">${r.label}</div>
+        <div class="seg-bar-track"><div class="seg-bar-fill ${tone}" style="width:${pct}%"></div></div>
+        <div class="seg-bar-value">${r.value}%</div>
+      </div>`;
+  }).join('');
+  return `<div class="seg-bars">${bars}</div>
+    <p style="margin-top:18px;font-size:13px;color:var(--text-secondary);border-top:1px solid var(--border);padding-top:14px;line-height:1.6;">${noteMap[key] || ''}</p>`;
+}
+
+// ============================================================
+// EVIDENCE MODAL (video + transcript)
+// ============================================================
+function stopVideoPlayback(){
+  STATE.videoPlaying = false;
+  if(STATE.videoTimer){ clearInterval(STATE.videoTimer); STATE.videoTimer = null; }
+}
+
+function buildEvidenceModalBodyHTML(r){
+  const contextSec = Math.max(0, parseMMSS(r.timestamp) - 5);
+  const contextTime = formatMMSS(contextSec);
+  return `
+    <div class="meta-grid">
+      <div class="meta-item"><div class="m-label">Age</div><div class="m-value">${r.age}</div></div>
+      <div class="meta-item"><div class="m-label">Gender</div><div class="m-value">${r.gender}</div></div>
+      <div class="meta-item"><div class="m-label">Market</div><div class="m-value">${r.market}</div></div>
+      <div class="meta-item"><div class="m-label">Customer type</div><div class="m-value">${r.customerType}</div></div>
+    </div>
+
+    <div class="video-player" id="videoPlayerBlock">
+      <div class="video-stage">
+        <div class="video-stage-label">Video preview</div>
+        <div class="video-avatar">${icon('users',30)}</div>
+        <button class="video-play-btn" id="videoPlayBtnBig" aria-label="Play respondent video">${icon('play',22)}</button>
+      </div>
+      <div class="video-controls">
+        <button class="video-ctrl-btn" id="videoPlayBtnSmall" aria-label="Play or pause">${icon('play',15)}</button>
+        <span class="video-time"><span id="videoCurrentTime">${formatMMSS(parseMMSS(r.timestamp))}</span> / <span id="videoDurationTime">${r.duration}</span></span>
+        <div class="video-progress-track" id="videoProgressTrack" role="slider" aria-label="Video progress" tabindex="0">
+          <div class="video-progress-fill" id="videoProgressFill"></div>
+        </div>
+        <button class="video-ctrl-btn" id="videoMuteBtn" aria-label="Mute video">${icon('mute',15)}</button>
+        <button class="video-ctrl-btn" id="videoFullscreenBtn" aria-label="Toggle fullscreen preview">${icon('expand',15)}</button>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px;margin-bottom:12px;">Transcript</h3>
+    <div class="transcript-list">
+      <button class="transcript-line" data-seconds="${contextSec}">
+        <span class="t-time">${contextTime}</span>
+        <span class="t-text">${escapeHtml(r.context)}</span>
+      </button>
+      <button class="transcript-line is-active" data-seconds="${parseMMSS(r.timestamp)}">
+        <span class="t-time">${r.timestamp}</span>
+        <span class="t-text">${highlightQuote(r.quote, r.highlight)}</span>
+      </button>
+    </div>
+  `;
+}
+
+function openEvidenceModal(datasetKey, id){
+  const r = getRespondentById(datasetKey, id);
+  if(!r) return;
+  stopVideoPlayback();
+  STATE.videoDurationSec = parseMMSS(r.duration);
+  STATE.videoCurrentSec = parseMMSS(r.timestamp);
+
+  document.getElementById('evidenceModalTitle').textContent = 'Respondent #' + r.id;
+  document.getElementById('evidenceModalSub').textContent = 'Video and transcript evidence \u00B7 Session length ' + r.duration;
+  document.getElementById('evidenceModalBody').innerHTML = buildEvidenceModalBodyHTML(r);
+  document.getElementById('evidenceModalBackdrop').classList.add('active');
+
+  wireVideoControls();
+  updateVideoUI();
+}
+
+function closeEvidenceModal(){
+  document.getElementById('evidenceModalBackdrop').classList.remove('active');
+  stopVideoPlayback();
+}
+
+function updateVideoUI(){
+  const fill = document.getElementById('videoProgressFill');
+  const curEl = document.getElementById('videoCurrentTime');
+  if(!fill) return;
+  const pct = STATE.videoDurationSec ? (STATE.videoCurrentSec / STATE.videoDurationSec) * 100 : 0;
+  fill.style.width = Math.min(100, Math.max(0,pct)) + '%';
+  if(curEl) curEl.textContent = formatMMSS(STATE.videoCurrentSec);
+}
+
+function setPlayIcons(playing){
+  const big = document.getElementById('videoPlayBtnBig');
+  const small = document.getElementById('videoPlayBtnSmall');
+  if(big) big.innerHTML = icon(playing ? 'pause' : 'play', 22);
+  if(small) small.innerHTML = icon(playing ? 'pause' : 'play', 15);
+}
+
+function toggleVideoPlay(){
+  if(STATE.videoPlaying){
+    stopVideoPlayback();
+    setPlayIcons(false);
+    return;
+  }
+  if(STATE.videoCurrentSec >= STATE.videoDurationSec) STATE.videoCurrentSec = 0;
+  STATE.videoPlaying = true;
+  setPlayIcons(true);
+  STATE.videoTimer = setInterval(() => {
+    STATE.videoCurrentSec += 0.25;
+    if(STATE.videoCurrentSec >= STATE.videoDurationSec){
+      STATE.videoCurrentSec = STATE.videoDurationSec;
+      stopVideoPlayback();
+      setPlayIcons(false);
+    }
+    updateVideoUI();
+  }, 100);
+}
+
+function seekVideoToClientX(clientX){
+  const track = document.getElementById('videoProgressTrack');
+  if(!track) return;
+  const rect = track.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+  STATE.videoCurrentSec = ratio * STATE.videoDurationSec;
+  updateVideoUI();
+}
+
+function wireVideoControls(){
+  const bigBtn = document.getElementById('videoPlayBtnBig');
+  const smallBtn = document.getElementById('videoPlayBtnSmall');
+  const track = document.getElementById('videoProgressTrack');
+  const muteBtn = document.getElementById('videoMuteBtn');
+  const fsBtn = document.getElementById('videoFullscreenBtn');
+  const playerBlock = document.getElementById('videoPlayerBlock');
+
+  if(bigBtn) bigBtn.addEventListener('click', toggleVideoPlay);
+  if(smallBtn) smallBtn.addEventListener('click', toggleVideoPlay);
+  if(track) track.addEventListener('click', (e) => seekVideoToClientX(e.clientX));
+
+  let muted = false;
+  if(muteBtn) muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.style.color = muted ? 'var(--accent)' : '';
+  });
+
+  let fullscreen = false;
+  if(fsBtn) fsBtn.addEventListener('click', () => {
+    fullscreen = !fullscreen;
+    if(playerBlock) playerBlock.style.maxWidth = fullscreen ? 'none' : '';
+    fsBtn.setAttribute('aria-pressed', String(fullscreen));
+    fsBtn.style.color = fullscreen ? 'var(--accent)' : '';
+  });
+
+  document.querySelectorAll('.transcript-line').forEach(line => {
+    line.addEventListener('click', () => {
+      document.querySelectorAll('.transcript-line').forEach(l => l.classList.remove('is-active'));
+      line.classList.add('is-active');
+      STATE.videoCurrentSec = parseFloat(line.getAttribute('data-seconds'));
+      updateVideoUI();
+    });
+  });
+}
+
+// ============================================================
+// FOLLOW-UP QUESTION MODAL
+// ============================================================
+function openFollowupModal(insightId){
+  const data = VERIFICATION[insightId];
+  if(!data) return;
+  document.getElementById('followupModalBody').innerHTML = `
+    <div class="followup-block">
+      <div class="followup-label">Suggested research question</div>
+      <div class="followup-question">${data.followup.question}</div>
+    </div>
+    <div class="followup-block">
+      <div class="followup-label">Recommended audience</div>
+      <div class="followup-value">${data.followup.audience}</div>
+    </div>
+    <div class="followup-block" style="margin-bottom:4px;">
+      <div class="followup-label">Recommended sample</div>
+      <div class="followup-value">${data.followup.sample}</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:18px;border-top:1px solid var(--border);padding-top:14px;">
+      This is a prototype interaction \u2014 in Voxpopme this would create a draft study ready to launch.
+    </p>
+  `;
+  document.getElementById('followupModalBackdrop').classList.add('active');
+}
+function closeFollowupModal(){
+  document.getElementById('followupModalBackdrop').classList.remove('active');
+}
+
+// ============================================================
+// EXPORT VERIFICATION SUMMARY (local file, no network)
+// ============================================================
+function exportVerificationSummary(insightId){
+  const data = VERIFICATION[insightId];
+  if(!data) return;
+  const lines = [
+    "VOXPOPME \u2014 INSIGHT VERIFICATION SUMMARY",
+    "Prototype dataset \u00B7 Synthetic research responses",
+    "=".repeat(56),
+    "",
+    "Project: " + PROJECT.name,
+    "Research question: " + PROJECT.researchQuestion,
+    "",
+    "INSIGHT",
+    data.claim,
+    data.count + " / " + data.total + " respondents (" + data.percent + ")",
+    "Status: " + (STATUS_META[data.statusKey] ? STATUS_META[data.statusKey].label : data.statusKey),
+    "",
+    "CALCULATION",
+    data.calc.relevant + " relevant respondents / " + data.calc.total + " total respondents = " + data.calc.percent,
+    "Included: " + data.calc.included + " " + data.calc.includedDesc,
+    "Excluded: " + data.calc.excluded + " " + data.calc.excludedDesc,
+    "Duplicate mentions removed: " + data.calc.duplicate + " " + data.calc.duplicateDesc,
+    data.calc.note,
+    "",
+    "EVIDENCE",
+    "Supporting responses sampled: " + data.supportingIds.length,
+    "Contradictory responses: " + data.contradictoryCount + " (" + data.contradictoryRate + " contradiction rate)",
+    "Evidence quality: " + data.qualityLevel,
+    "",
+    "SEGMENT FINDINGS",
+    "By age: " + data.segments.age.map(s => s.label + " " + s.value + "%").join(", "),
+    "By customer type: " + data.segments.customerType.map(s => s.label + " " + s.value + "%").join(", "),
+    "By market: " + data.segments.market.map(s => s.label + " " + s.value + "%").join(", "),
+    "",
+    "CHALLENGE RESULT",
+    data.challenge.vsLabelA + ": " + data.challenge.vsValueA + " vs " + data.challenge.vsLabelB + ": " + data.challenge.vsValueB,
+    "Interpretation: " + data.challenge.interpretation,
+    "Potential risk: " + data.challenge.risk,
+    "",
+    "RECOMMENDATION",
+    data.recommendationTitle,
+    data.recommendationBody,
+    "Recommended next action: " + data.nextAction,
+    "",
+    "Suggested follow-up question: " + data.followup.question,
+    "Recommended audience: " + data.followup.audience,
+    "Recommended sample: " + data.followup.sample,
+    "",
+    "Exported from Voxpopme Insight Verification (offline prototype) \u00B7 " + new Date().toDateString()
+  ];
+  const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = "voxpopme-verification-" + insightId + ".txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ============================================================
+// OPEN / CLOSE VERIFICATION WORKSPACE
+// ============================================================
+const LOADING_STAGES = [
+  "Analyzing evidence\u2026",
+  "Verifying evidence\u2026",
+  "Checking respondent classifications\u2026",
+  "Checking contradictory evidence\u2026",
+  "Verification complete"
+];
+
+function openVerification(insightId){
+  const data = VERIFICATION[insightId];
+  if(!data) return;
+  STATE.currentVerification = insightId;
+  STATE.challengeOpen = false;
+
+  const overlay = document.getElementById('verifyOverlay');
+  const loadingEl = document.getElementById('verifyLoading');
+  const loadingText = document.getElementById('verifyLoadingText');
+  const contentEl = document.getElementById('verifyContent');
+  const insight = INSIGHTS.find(i => i.id === insightId);
+
+  document.getElementById('verifyTopbarInsight').textContent = insight ? insight.title : data.claim;
+
+  document.getElementById('verifyPositioningStrip').innerHTML = `
+    <div class="positioning-col">
+      <div class="positioning-label">AI-generated insight</div>
+      <div class="positioning-value">${insight ? insight.title : data.claim}</div>
+    </div>
+    <div class="positioning-arrow">${icon('arrowRight', 16)}</div>
+    <div class="positioning-col is-new">
+      <div class="positioning-label">New \u00B7 Insight Verification</div>
+      <div class="positioning-value">Verify the calculation and underlying evidence</div>
+    </div>
+  `;
+
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  loadingEl.style.display = 'flex';
+  contentEl.classList.remove('active');
+  contentEl.innerHTML = '';
+
+  let stage = 0;
+  loadingText.textContent = LOADING_STAGES[0];
+  const stageInterval = setInterval(() => {
+    stage++;
+    if(stage < LOADING_STAGES.length){
+      loadingText.textContent = LOADING_STAGES[stage];
+    }
+    if(stage >= LOADING_STAGES.length){
+      clearInterval(stageInterval);
+      contentEl.innerHTML = buildVerificationHTML(insightId);
+      loadingEl.style.display = 'none';
+      contentEl.classList.add('active');
+    }
+  }, 165);
+}
+
+function closeVerification(){
+  document.getElementById('verifyOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+  stopVideoPlayback();
+}
+
+// ============================================================
+// RESPONDENTS RAW TABLE (Evidence browser)
+// ============================================================
+function classificationBadge(cls){
+  if(cls === 'supporting') return '<span class="badge badge-success">'+icon('check',11)+'Barrier</span>';
+  if(cls === 'contradictory') return '<span class="badge badge-danger">'+icon('warning',11)+'Contradictory</span>';
+  if(cls === 'neutral') return '<span class="badge badge-neutral">Neutral</span>';
+  return '<span class="badge badge-neutral">Excluded</span>';
+}
+function renderRespondentsTable(){
+  const tbody = document.getElementById('respondentsTableBody');
+  const search = STATE.respondentSearch.trim().toLowerCase();
+  const filtered = RESPONDENTS.filter(r => {
+    if(STATE.respondentMarket !== 'all' && r.market !== STATE.respondentMarket) return false;
+    if(STATE.respondentCustomer !== 'all' && r.customerType !== STATE.respondentCustomer) return false;
+    if(STATE.respondentClassification !== 'all' && r.classification !== STATE.respondentClassification) return false;
+    if(search){
+      const hay = ('#'+r.id+' '+r.market+' '+r.classification+' '+r.quote).toLowerCase();
+      if(hay.indexOf(search) === -1) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('respondentCountLabel').textContent =
+    'Showing ' + filtered.length + ' of ' + RESPONDENTS.length + ' sampled respondents (200 total in project)';
+
+  if(filtered.length === 0){
+    tbody.innerHTML = '<tr><td colspan="8"><div class="table-empty">No respondents match these filters. Try clearing search or filters.</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => `
+    <tr class="row-clickable" data-action="view-evidence" data-resp-id="${r.id}" data-dataset="price" tabindex="0">
+      <td class="strong">#${r.id}</td>
+      <td>${r.age}</td>
+      <td>${r.market}</td>
+      <td>${r.customerType}</td>
+      <td>${r.classification === 'excluded' ? 'No' : 'Yes'}</td>
+      <td>${classificationBadge(r.classification)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-action="view-evidence" data-resp-id="${r.id}" data-dataset="price">${icon('eye',13)} View</button></td>
+      <td class="mono">${r.timestamp}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// EVENT WIRING
+// ============================================================
+
+// Sidebar navigation
+document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+});
+
+// Dashboard + Projects "Open Insights"
+document.getElementById('dashOpenInsightsBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  switchView('insights');
+});
+document.getElementById('dashProjectCard').addEventListener('click', () => switchView('insights'));
+document.getElementById('dashProjectCard').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); switchView('insights'); }
+});
+document.getElementById('projectsCardOpen').addEventListener('click', () => switchView('insights'));
+document.getElementById('projectsCardOpen').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); switchView('insights'); }
+});
+
+// AI Insights sub-tabs
+document.querySelectorAll('#view-insights .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchInsightsSubtab(btn.getAttribute('data-subtab')));
+});
+document.getElementById('openEvidenceBrowserBtn').addEventListener('click', () => switchView('evidence'));
+
+// Evidence browser: search + filters
+document.getElementById('respSearchInput').addEventListener('input', (e) => {
+  STATE.respondentSearch = e.target.value;
+  renderRespondentsTable();
+});
+document.getElementById('marketFilter').addEventListener('change', (e) => {
+  STATE.respondentMarket = e.target.value;
+  renderRespondentsTable();
+});
+document.getElementById('customerFilter').addEventListener('change', (e) => {
+  STATE.respondentCustomer = e.target.value;
+  renderRespondentsTable();
+});
+document.querySelectorAll('#classificationFilterChips .filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#classificationFilterChips .filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    STATE.respondentClassification = chip.getAttribute('data-classification');
+    renderRespondentsTable();
+  });
+});
+
+// Verify workspace top controls
+document.getElementById('verifyBackBtn').addEventListener('click', closeVerification);
+document.getElementById('verifyCloseBtn').addEventListener('click', closeVerification);
+
+// Modal close buttons
+document.getElementById('evidenceModalCloseBtn').addEventListener('click', closeEvidenceModal);
+document.getElementById('followupModalCloseBtn').addEventListener('click', closeFollowupModal);
+
+// Close modals on backdrop click
+document.getElementById('evidenceModalBackdrop').addEventListener('click', (e) => {
+  if(e.target.id === 'evidenceModalBackdrop') closeEvidenceModal();
+});
+document.getElementById('followupModalBackdrop').addEventListener('click', (e) => {
+  if(e.target.id === 'followupModalBackdrop') closeFollowupModal();
+});
+
+// Escape key closes topmost overlay/modal
+document.addEventListener('keydown', (e) => {
+  if(e.key !== 'Escape') return;
+  if(document.getElementById('followupModalBackdrop').classList.contains('active')) { closeFollowupModal(); return; }
+  if(document.getElementById('evidenceModalBackdrop').classList.contains('active')) { closeEvidenceModal(); return; }
+  if(document.getElementById('verifyOverlay').classList.contains('active')) { closeVerification(); return; }
+});
+
+// Delegated click handling for data-action attributes (covers dynamically rendered content)
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.getAttribute('data-action');
+
+  if(action === 'verify-insight'){
+    openVerification(el.getAttribute('data-insight-id'));
+  }
+  else if(action === 'view-evidence'){
+    openEvidenceModal(el.getAttribute('data-dataset') || 'price', parseInt(el.getAttribute('data-resp-id'), 10));
+  }
+  else if(action === 'toggle-calc-logic'){
+    const body = document.getElementById('calcLogicBody');
+    const btn = document.getElementById('calcLogicToggle');
+    const willOpen = !body.classList.contains('open');
+    body.classList.toggle('open', willOpen);
+    btn.classList.toggle('open', willOpen);
+    btn.setAttribute('aria-expanded', String(willOpen));
+    btn.innerHTML = icon('expand',14) + (willOpen ? ' Hide calculation logic' : ' View calculation logic');
+  }
+  else if(action === 'toggle-challenge'){
+    const panel = document.getElementById('challengePanel');
+    const btn = document.getElementById('challengeBtn');
+    const willOpen = !panel.classList.contains('open');
+    panel.classList.toggle('open', willOpen);
+    btn.setAttribute('aria-expanded', String(willOpen));
+    if(willOpen && typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  else if(action === 'segment-tab'){
+    const key = el.getAttribute('data-segment');
+    document.querySelectorAll('.pill-tab').forEach(t => {
+      t.classList.toggle('active', t === el);
+      t.setAttribute('aria-selected', String(t === el));
+    });
+    const data = VERIFICATION[STATE.currentVerification];
+    document.getElementById('segmentBarsContainer').innerHTML = segmentBarsHTML(data, key);
+  }
+  else if(action === 'export-summary'){
+    exportVerificationSummary(STATE.currentVerification);
+  }
+  else if(action === 'open-followup'){
+    openFollowupModal(STATE.currentVerification);
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+renderInsightCards();
+renderRespondentsTable();
+</script>
+</body>
+</html>
